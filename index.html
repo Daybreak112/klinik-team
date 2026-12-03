@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Klinik">
+<meta name="theme-color" content="#F3F5F7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Klinik</title>
+<style>
+:root{--bg:#F3F5F7;--card:#fff;--line:#E3E7EB;--ink:#16202A;--mut:#5B6672;--acc:#0E7C7B;--acc2:#0b6665;--accl:#DDEFEE;--org:#E8772E}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:inherit}
+.hidden{display:none!important}
+#app{max-width:720px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header.top{padding:calc(14px + env(safe-area-inset-top)) 20px 10px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;background:var(--bg);z-index:5}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:28px;font-weight:700;letter-spacing:-.4px}
+h2.sec{margin:18px 0 8px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.pill{font-size:12px;font-weight:600;color:var(--acc2);background:var(--accl);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.off{color:#8a4a10;background:#FDEBDD}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #DCE1E6;border-radius:14px;padding:0 14px;height:48px}
+.search input{border:0;outline:0;font:inherit;font-size:16px;background:transparent;flex:1;min-width:0}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.back{align-self:flex-start}
+.secret{font-size:13.5px}
+.search .x{border:0;background:none;color:var(--mut);font-size:20px;padding:4px 6px}
+main{padding:0 20px}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.quick button{border:0;background:var(--acc);color:#fff;border-radius:14px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:58px}
+.quick span{font-size:12px;opacity:.88}.quick b{font-size:19px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.tile i{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-style:normal}
+.tile b{font-size:15px}.tile small{font-size:12px;color:var(--mut)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.li{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;text-align:left;padding:12px 14px;min-height:50px;border-bottom:1px solid #EEF1F3}
+.li:last-child{border-bottom:0}
+.li .t{display:flex;flex-direction:column;min-width:0}
+.li .t b{font-weight:500;font-size:15px}
+.li .t small{color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{color:#8A949E;font-size:20px}
+.tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.num{border:0;background:var(--accl);color:var(--acc2);font-weight:700;font-size:15px;border-radius:10px;padding:0 12px;min-height:40px;white-space:nowrap}
+.nums{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.num.sm{background:#F1F4F7;color:var(--mut);font-weight:600;font-size:13px;min-height:34px}
+.inlinepdf{margin:10px -10px 0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.inlinepdf canvas{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);border-radius:4px}
+td.code{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--acc2);white-space:nowrap;cursor:pointer}
+td.code.ok{background:var(--accl)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#E3E7EB;border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;border-radius:8px;padding:8px 0;font-size:14px;background:transparent;color:#3D4853}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600}
+.crow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #EEF1F3}
+.crow:last-child{border-bottom:0}
+.cbtn{border:0;background:var(--accl);color:var(--acc2);font:700 14px ui-monospace,Menlo,monospace;border-radius:10px;padding:0 10px;min-height:40px;min-width:84px;white-space:nowrap}
+.cbtn.ops{background:#E8EEF9;color:#2F4F8F}
+.cbtn.ok{background:var(--acc);color:#fff}
+.crow .ct{flex:1;min-width:0;font-size:14.5px;line-height:1.35}
+.crow .ct small{display:block;color:var(--mut);font-size:12px}
+.edit{border:0;background:none;color:#8A949E;padding:6px;min-width:36px;min-height:40px}
+.own{font-size:10.5px;font-weight:700;color:#9A4A0C;background:#FDEBDD;border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+#sheet{position:fixed;inset:0;background:rgba(22,32,42,.45);z-index:70;display:flex;align-items:flex-end;justify-content:center}
+#sheet .box{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#sheet label{font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+#sheet input,#sheet select{height:46px;border:1px solid #DCE1E6;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:#fff}
+.btn.del{background:#FDECEC;color:#B42318}
+.fold{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:14px 2px 8px;text-align:left;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.fold span:first-child{flex:1}.fold small{font-size:12px;background:#E3E7EB;color:var(--ink);border-radius:999px;padding:1px 8px;text-transform:none;letter-spacing:0}
+.fold .chev{transition:transform .2s;font-size:18px}.fold.open .chev{transform:rotate(90deg)}
+.selrow{width:100%;border:0;background:none;text-align:left}
+.chk{width:22px;height:22px;border-radius:6px;border:2px solid #B9C1C9;flex-shrink:0}
+.selrow.on{background:#F3FAF9}.selrow.on .chk{background:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 3px #fff}
+#selbar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:15;display:flex;justify-content:center;padding:0 16px}
+#selbar div{background:var(--ink);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 16px rgba(0,0,0,.25);width:100%;max-width:560px}
+#selbar b{flex:1;font-size:14px}
+article td:first-child{min-width:96px;font-weight:500;hyphens:manual;-webkit-hyphens:manual}
+article .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px -6px}
+article .tw table{margin:0}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.fl input,.fl select{height:46px;border:1px solid #DCE1E6;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+details summary{cursor:pointer;font-size:14px}
+.num.ok{background:var(--acc);color:#fff}
+.back{border:0;background:none;color:var(--acc2);font-weight:600;font-size:15px;padding:0;min-height:40px}
+.star{border:0;background:none;font-size:24px;color:#C2C8CE;padding:4px 6px;line-height:1}
+.star.on{color:var(--org)}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 16px 16px;overflow-wrap:anywhere}
+article h2{font-size:18px;margin:18px 0 6px}article h3{font-size:16px;margin:16px 0 4px}
+article table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px}
+article th,article td{overflow-wrap:normal;word-break:normal;hyphens:auto;-webkit-hyphens:auto;border-bottom:1px solid #EEF1F3;padding:8px 6px;text-align:left;vertical-align:top}
+article th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px}
+article ul,article ol{padding-left:20px}article li{margin:3px 0}
+article a.wl{color:var(--acc2);font-weight:600;text-decoration:underline}
+.callout{border-radius:12px;padding:10px 12px;margin:10px 0;background:#F1F4F7;font-size:14px}
+.callout.warning,.callout.danger{background:#FDEBDD}
+.pdf{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;border:1px solid #BFDCDB;background:var(--accl);color:var(--acc2);border-radius:14px;padding:12px 14px;margin:10px 0;text-align:left}
+.pdf span{font-weight:700}.pdf small{color:var(--mut)}
+.missing{color:#8a4a10}
+.secret td:nth-child(3){font-family:ui-monospace,Menlo,monospace}
+.mask{filter:blur(6px);cursor:pointer}
+nav.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:6px 12px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;align-items:center;z-index:10}
+nav.bar button{border:0;background:none;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:56px;padding:4px 0}
+nav.bar button.on{color:var(--acc2);font-weight:600}
+nav.bar .plus{width:50px;height:50px;border-radius:25px;background:var(--org);color:#fff;font-size:28px;min-width:50px}
+svg{display:block}
+textarea{width:100%;min-height:260px;border:1px solid #DCE1E6;border-radius:14px;padding:12px;font:inherit;background:#fff;resize:vertical}
+.btn{border:0;background:var(--acc);color:#fff;font-weight:600;border-radius:12px;padding:0 16px;min-height:46px}
+.btn.sec{background:#E3E7EB;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#16202A;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:50}
+/* Sperrbildschirm */
+#lock{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px}
+#lock .logo{width:64px;height:64px;border-radius:16px;background:var(--acc) url(icon-180.png) center/cover}
+#lock h1{font-size:24px}
+#lock p{margin:0;color:var(--mut);text-align:center;max-width:320px}
+.dots{display:flex;gap:14px;margin:6px 0}
+.dots i{width:14px;height:14px;border-radius:7px;border:2px solid var(--acc)}
+.dots i.f{background:var(--acc)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.pad button{height:72px;border-radius:36px;border:0;background:#fff;font-size:26px;font-weight:500;box-shadow:0 1px 0 var(--line)}
+.pad button.blank{visibility:hidden}
+#pw{width:100%;max-width:320px;height:50px;border:1px solid #DCE1E6;border-radius:14px;padding:0 14px;font:inherit;font-size:17px}
+.err{color:#B42318;font-weight:600;min-height:22px}
+/* PDF-Ansicht */
+#viewer{position:fixed;inset:0;background:#525659;z-index:60;display:flex;flex-direction:column}
+#viewer .vb{background:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+#viewer .vb b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:center}
+#pages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px;touch-action:pan-x pan-y}
+#pin{display:flex;flex-direction:column;align-items:center;gap:10px;width:max-content;min-width:100%}
+.hint{position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(22,32,42,.85);color:#fff;font-size:13px;padding:8px 14px;border-radius:999px;pointer-events:none;transition:opacity .6s}
+#pages canvas{background:#fff;max-width:none;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.zoom{display:flex;gap:6px}
+.zoom button{border:0;background:#E3E7EB;border-radius:10px;width:40px;height:36px;font-size:18px}
+mark{background:#FFE7A3;border-radius:3px;padding:0 1px}
+</style>
+</head>
+<body>
+<div id="lock">
+  <div class="logo" aria-hidden="true"></div>
+  <h1 id="lockTitle">Klinik</h1>
+  <p id="lockText">Lade …</p>
+  <div id="pwBox" class="hidden" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Passwort" aria-label="Passwort">
+    <button class="btn" id="pwGo" style="width:100%;max-width:320px">Entsperren</button>
+  </div>
+  <div id="pinBox" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pad"></div>
+    <button class="back" id="forgot">PIN vergessen? Mit Passwort entsperren</button>
+  </div>
+  <div class="err" id="lockErr" role="alert"></div>
+</div>
+
+<div id="app" class="hidden"></div>
+<nav class="bar hidden" id="bar">
+  <button data-go="" id="nbHome"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>Start</button>
+  <button data-go="fav" id="nbFav"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z"/></svg>Favoriten</button>
+  <button data-go="zettel" class="plus" id="plusBtn" aria-label="Notizzettel">+</button>
+  <button data-go="tel" id="nbTel"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 6a2 2 0 012-2"/></svg>Telefon</button>
+  <button data-go="mehr" id="nbMehr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mehr</button>
+</nav>
+
+<div id="viewer" class="hidden">
+  <div class="vb">
+    <button class="back" id="vClose">‹ Zurück</button>
+    <b id="vTitle"></b>
+    <div class="zoom"><button id="zOut" aria-label="Verkleinern">−</button><button id="zIn" aria-label="Vergrößern">+</button></div>
+  </div>
+  <div id="pages"></div>
+</div>
+
+<script>window.KCFG={"team": true, "repo": "Daybreak112/klinik-team"};</script>
+<script type="module">
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const te = new TextEncoder(), td = new TextDecoder();
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const LS = { get: (k, d) => { try { const v = localStorage.getItem("klinik." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+             set: (k, v) => { try { localStorage.setItem("klinik." + k, JSON.stringify(v)); } catch {} } };
+
+const CAT_STYLE = {
+  geburtshilfe: { bg: "#FDEBDD", fg: "#9A4A0C", ic: '<circle cx="12" cy="8" r="4"/><path d="M6 21c0-4 3-7 6-7s6 3 6 7"/>' },
+  gyn: { bg: "#DDEFEE", fg: "#0b6665", ic: '<path d="M12 3v18M5 10h14"/>' },
+  onko: { bg: "#E6E9F7", fg: "#3B4AA0", ic: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>' },
+  op: { bg: "#EEE6F3", fg: "#6B3D8A", ic: '<path d="M4 20L20 4M14 4h6v6"/>' },
+  kodierung: { bg: "#E8EEF9", fg: "#2F4F8F", ic: '<path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/>' },
+  orga: { bg: "#F1F1EC", fg: "#5B5A4A", ic: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>' },
+  tel: { bg: "#DDEFEE", fg: "#0b6665", ic: '<path d="M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 6a2 2 0 012-2"/>' },
+};
+const icon = (c) => `<i style="background:${CAT_STYLE[c].bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${CAT_STYLE[c].fg}" stroke-width="2" aria-hidden="true">${CAT_STYLE[c].ic}</svg></i>`;
+const tag = (c, n) => `<span class="tag" style="background:${CAT_STYLE[c].bg};color:${CAT_STYLE[c].fg}">${esc(n)}</span>`;
+
+let DATA = null, KEY = null, Q = "";
+
+/* ---------- Krypto ---------- */
+async function pbkdf2(secret, salt, iter, usage) {
+  const base = await crypto.subtle.importKey("raw", te.encode(secret), "PBKDF2", false, ["deriveKey", "deriveBits"]);
+  if (usage === "bits") return new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, 256));
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+}
+async function dec(key, buf) {
+  const u = new Uint8Array(buf);
+  return crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12));
+}
+function idb() {
+  return new Promise((res, rej) => { const r = indexedDB.open("klinik", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+async function idbGet(k) { const db = await idb(); return new Promise((res) => { const r = db.transaction("k").objectStore("k").get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }); }
+async function idbSet(k, v) { const db = await idb(); return new Promise((res) => { const t = db.transaction("k", "readwrite"); t.objectStore("k").put(v, k); t.oncomplete = res; t.onerror = res; }); }
+async function idbDel(k) { const db = await idb(); return new Promise((res) => { const t = db.transaction("k", "readwrite"); t.objectStore("k").delete(k); t.oncomplete = res; t.onerror = res; }); }
+
+/* ---------- Sperrbildschirm ---------- */
+const lockErr = (t) => ($("#lockErr").textContent = t || "");
+let pinBuf = "", pinMode = "check", pinFirst = "";
+function buildPad() {
+  const keys = ["1","2","3","4","5","6","7","8","9","","0","⌫"];
+  $("#pad").innerHTML = keys.map((k) => `<button type="button" class="${k ? "" : "blank"}" data-k="${k}" aria-label="${k === "⌫" ? "Löschen" : k}">${k}</button>`).join("");
+  $("#pad").onclick = (e) => { const k = e.target.closest("button")?.dataset.k; if (!k) return;
+    if (k === "⌫") pinBuf = pinBuf.slice(0, -1); else if (pinBuf.length < 4) pinBuf += k;
+    drawDots(); if (pinBuf.length === 4) setTimeout(pinDone, 120); };
+}
+const drawDots = () => [...$("#dots").children].forEach((d, i) => d.classList.toggle("f", i < pinBuf.length));
+function showPin(mode, text) {
+  pinMode = mode; pinBuf = ""; drawDots();
+  $("#lockText").textContent = text; $("#pwBox").classList.add("hidden"); $("#pinBox").classList.remove("hidden");
+  $("#forgot").classList.toggle("hidden", mode !== "check");
+}
+function showPw(text) {
+  $("#lockText").textContent = text; $("#pinBox").classList.add("hidden"); $("#pwBox").classList.remove("hidden");
+  setTimeout(() => $("#pw").focus(), 50);
+}
+async function pinHash(pin) { const s = b64(LS.get("pinSalt", "")); return btoa(String.fromCharCode(...await pbkdf2(pin, s, 100000, "bits"))); }
+async function pinDone() {
+  const pin = pinBuf; pinBuf = ""; drawDots();
+  if (pinMode === "set1") { pinFirst = pin; showPin("set2", "PIN zur Bestätigung noch einmal eingeben"); return; }
+  if (pinMode === "set2") {
+    if (pin !== pinFirst) { lockErr("Die PINs stimmen nicht überein."); showPin("set1", "Neue 4-stellige PIN für dieses Gerät festlegen"); return; }
+    const salt = crypto.getRandomValues(new Uint8Array(16)); LS.set("pinSalt", btoa(String.fromCharCode(...salt)));
+    LS.set("pinHash", await pinHash(pin)); LS.set("pinFails", 0); lockErr(""); unlocked(); return;
+  }
+  if (await pinHash(pin) === LS.get("pinHash")) { LS.set("pinFails", 0); lockErr(""); KEY = await idbGet("dataKey"); await loadData(); unlocked(); return; }
+  const f = LS.get("pinFails", 0) + 1; LS.set("pinFails", f);
+  if (f >= 5) { await forget(); lockErr("5 falsche Versuche – bitte mit Passwort entsperren."); showPw("Passwort eingeben"); return; }
+  lockErr(`Falsche PIN (${f}/5)`);
+}
+async function forget() { await idbDel("dataKey"); LS.set("pinHash", null); LS.set("pinFails", 0); KEY = null; }
+async function unlockWithPassword() {
+  const pw = $("#pw").value; if (!pw) return;
+  lockErr(""); $("#pwGo").disabled = true; $("#lockText").textContent = "Entschlüssele …";
+  try {
+    const k = await (await fetch("key.json")).json();
+    const wrapKey = await pbkdf2(pw, b64(k.salt), k.iter);
+    const raw = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(k.iv) }, wrapKey, b64(k.wrapped));
+    KEY = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+    await loadData(); await idbSet("dataKey", KEY); $("#pw").value = "";
+    showPin("set1", "Fast fertig: 4-stellige PIN für dieses Gerät festlegen");
+  } catch (e) { KEY = null; lockErr("Passwort falsch."); $("#lockText").textContent = "Passwort eingeben"; }
+  $("#pwGo").disabled = false;
+}
+$("#pwGo").onclick = unlockWithPassword;
+$("#pw").onkeydown = (e) => { if (e.key === "Enter") unlockWithPassword(); };
+$("#forgot").onclick = async () => { await forget(); lockErr(""); showPw("Mit deinem Passwort entsperren"); };
+
+async function loadData() {
+  const buf = await (await fetch("data/inhalt.bin")).arrayBuffer();
+  DATA = JSON.parse(td.decode(await dec(KEY, buf)));
+}
+function lock() {
+  freeInline();
+  DATA = null; KEY = null; $("#app").innerHTML = ""; $("#app").classList.add("hidden"); $("#bar").classList.add("hidden");
+  $("#lock").classList.remove("hidden"); lockErr(""); start();
+}
+function unlocked() {
+  if (location.hash) history.replaceState(null, "", location.pathname);
+  $("#lock").classList.add("hidden"); $("#app").classList.remove("hidden"); $("#bar").classList.remove("hidden");
+  if (TEAM) { teamInit().then(() => { if (!LS.get("name")) location.hash = "name"; else route(); }); } else route();
+}
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (DATA && hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) lock();
+});
+
+async function start() {
+  buildPad();
+  const stored = await idbGet("dataKey");
+  if (stored && LS.get("pinHash")) { $("#lockTitle").textContent = "Klinik"; showPin("check", "PIN eingeben"); }
+  else showPw("Einmalig pro Gerät: Passwort eingeben");
+}
+
+/* ---------- Ansichten ---------- */
+const favs = () => LS.get("favs", []);
+const isFav = (id) => favs().includes(id);
+function toggleFav(id) { const f = favs(); LS.set("favs", f.includes(id) ? f.filter((x) => x !== id) : [...f, id]); }
+const catName = (c) => DATA.cats.find((x) => x.id === c)?.n || "";
+const noteBy = (title) => NOTES().find((n) => n.t === title);
+
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1400); }
+async function copy(v, btn, raw) {
+  try { await navigator.clipboard.writeText(raw ? v : v.replace(/\s·.*$/, "").replace(/^\D+(?=\d)/, "")); } catch { const r = document.createRange(); r.selectNodeContents(btn); getSelection().removeAllRanges(); getSelection().addRange(r); }
+  toast("Kopiert: " + v); if (btn) { btn.classList.add("ok"); setTimeout(() => btn.classList.remove("ok"), 900); }
+}
+
+const header = (title, opts = {}) => `<header class="top">
+  ${opts.back ? `<button class="back" data-back>‹ ${esc(opts.back)}</button>` : ""}
+  <div class="row"><h1>${esc(title)}</h1>${opts.right || ""}</div>
+  ${opts.search !== false ? `<label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5B6672" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="${esc(opts.ph || "Suche: Cytotec, Anästhesie, Fax …")}" value="${esc(Q)}" aria-label="Suche">
+  <button class="x ${Q ? "" : "hidden"}" id="qx" aria-label="Suche leeren">×</button></label>` : ""}
+</header>`;
+
+function vHome() {
+  const counts = {}; NOTES().forEach((n) => (counts[n.c] = (counts[n.c] || 0) + 1));
+  const online = navigator.onLine;
+  return header("Klinik", { right: `<span class="pill ${online ? "" : "off"}">${online ? "● bereit" : "● offline"}</span>` }) + `<main id="res">
+  <h2 class="sec">Schnellwahl</h2>
+  <div class="quick">${DATA.quick.map((q) => `<button data-copy="${esc(q.v)}"><span>${esc(q.n)}</span><b>${esc(q.v)}</b></button>`).join("")}</div>
+  ${TEAM ? teamNewHtml() : ""}
+  <h2 class="sec">Bereiche</h2>
+  <div class="tiles">
+    ${DATA.cats.filter((c) => c.id !== "orga" && c.id !== "kodierung").map((c) => `<button class="tile" data-go="cat/${c.id}">${icon(c.id)}<b>${esc(c.n)}</b><small>${counts[c.id] || 0} Einträge</small></button>`).join("")}
+    <button class="tile" data-go="codes">${icon("kodierung")}<b>Kodierung</b><small>${allCodes().length} Codes ICD und OPS</small></button>
+    <button class="tile" data-go="tel">${icon("tel")}<b>Telefonbuch</b><small>${DATA.phones.length} Einträge</small></button>
+    <button class="tile" data-go="cat/orga">${icon("orga")}<b>Organisatorisches</b><small>${TEAM ? NOTES().filter((n) => n.c === "orga").length + " Einträge" : "Zugänge, Arztbriefe …"}</small></button>
+  </div>
+  ${recentHtml()}
+  </main>`;
+}
+function recentHtml() {
+  const r = LS.get("recent", []).map((id) => NOTES().find((n) => n.id === id)).filter(Boolean).slice(0, 4);
+  if (!r.length) return "";
+  return `<h2 class="sec">Zuletzt geöffnet</h2><div class="list">${r.map(noteRow).join("")}</div>`;
+}
+const noteRow = (n) => `<button class="li" data-go="${n.k === "phone" ? "tel" : "n/" + n.id}"><span class="t"><b>${esc(n.t)}</b><small>${n.tm ? `${n.tm.isNew ? "Neu" : "Geändert"} von ${esc(n.tm.by)} · ` : ""}${n.empty ? "noch leer" : esc(n.x.slice(0, 80))}</small></span><span class="chev">›</span></button>`;
+
+function vCat(c) {
+  const ns = NOTES().filter((n) => n.c === c);
+  return header(catName(c), { back: "Start" }) + `<main id="res">${TEAM ? `<div class="row" style="justify-content:flex-start;margin-top:6px"><button class="btn" data-go="neu/${c}">+ Neuer Eintrag in ${esc(catName(c))}</button></div>` : ""}<div class="list" style="margin-top:10px">${ns.map(noteRow).join("")}</div></main>`;
+}
+
+function vNote(id) {
+  const n = NOTES().find((x) => x.id === id); if (!n) return vHome();
+  const r = LS.get("recent", []).filter((x) => x !== id); r.unshift(id); LS.set("recent", r.slice(0, 8));
+  let body = n.h;
+  if (n.k === "secret") body = body.replace(/<table>/, '<table class="secret">');
+  return header(n.t, { back: catName(n.c), search: false, right: `<button class="star ${isFav(id) ? "on" : ""}" data-fav="${id}" aria-label="Favorit">★</button>` })
+    + `<main><div class="row" style="margin:0 0 10px;justify-content:flex-start;flex-wrap:wrap">${tag(n.c, catName(n.c))}${TEAM ? teamMeta(n) : ""}</div><article id="art">${body}</article>${TEAM && n.k !== "phone" ? `<div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn" data-go="edit/${n.id}">Bearbeiten</button>${n.tm ? `<button class="btn sec" data-go="hist/${n.id}">Verlauf (${n.tm.n})</button>` : ""}</div>` : ""}</main>`;
+}
+function afterNote(n) {
+  if (n.c === "kodierung") document.querySelectorAll("#art td:first-child").forEach((td) => {
+    td.classList.add("code"); td.onclick = () => copy(td.textContent.trim(), td, true);
+  });
+  const btns = document.querySelectorAll("#art button.pdf");
+  if (n.inl && btns.length === 1) {
+    const b = btns[0], box = document.createElement("div"); box.className = "inlinepdf"; box.innerHTML = '<p style="color:var(--mut)">PDF wird geladen …</p>';
+    b.querySelector("span").textContent = "Vollbild – zum Vergrößern"; b.after(box); inlinePdf(b.dataset.pdf, box, n.t);
+  }
+  // Passwörter erst nach Tippen zeigen
+  if (n.k === "secret") document.querySelectorAll("#art table.secret tbody tr").forEach((tr) => {
+    const td = tr.children[2]; if (!td) return; td.classList.add("mask"); td.title = "Tippen zum Anzeigen";
+    td.onclick = () => { if (td.classList.contains("mask")) td.classList.remove("mask"); else copy(td.textContent, null); };
+  });
+}
+
+function vTel() {
+  const secs = []; DATA.phones.forEach((p) => { let s = secs.find((x) => x.n === p.sec); if (!s) secs.push((s = { n: p.sec, items: [] })); s.items.push(p); });
+  return header("Telefonbuch", { ph: "Name, Bereich oder Nummer" }) + `<main id="res">${secs.map((s) => phoneSec(s.n, s.items)).join("")}</main>`;
+}
+function phoneParts(v) {
+  const segs = v.split(/\s·\s/), main = segs.shift(), out = [];
+  main.split(/\s*\/\s*|\s+oder\s+/).filter(Boolean).forEach((n) => out.push({ l: n, c: n }));
+  segs.forEach((s) => {
+    const m = s.match(/^(.*?)\s*([0-9][0-9 ()\-]*[0-9])$/);
+    if (!m) return out.push({ l: s, c: s, s: 1 });
+    m[2].split(/\s*\/\s*/).forEach((n) => out.push({ l: (m[1] ? m[1] + " " : "") + n, c: n.replace(/[()]/g, ""), s: 1 }));
+  });
+  return out;
+}
+const phoneRow = (p) => `<div class="li"><span class="t"><b>${esc(p.n)}</b><small>${esc(p.sec)}</small></span><span class="nums">${phoneParts(p.v).map((x) => `<button class="num${x.s ? " sm" : ""}" data-copy="${esc(x.c)}">${esc(x.l)}</button>`).join("")}</span></div>`;
+const phoneSec = (n, items) => `<h2 class="sec">${esc(n)}</h2><div class="list">${items.map(phoneRow).join("")}</div>`;
+
+function vFav() {
+  const f = favs().map((id) => NOTES().find((n) => n.id === id)).filter(Boolean);
+  return header("Favoriten", { search: false }) + `<main>${f.length ? `<div class="list">${f.map(noteRow).join("")}</div>` : `<p style="color:var(--mut)">Noch keine Favoriten. In einem Eintrag oben rechts auf ★ tippen.</p>`}</main>`;
+}
+function vZettel() {
+  return header("Notizzettel", { search: false }) + `<main>
+  <p style="color:var(--mut);margin:0 0 10px">Für schnelle Notizen unterwegs. Bleibt nur auf diesem Gerät. Zum Einsortieren kopieren und Claude schicken.</p>
+  <textarea id="zt" placeholder="z. B. Neue Nummer Kreißsaal-Leitung: …">${esc(LS.get("zettel", ""))}</textarea>
+  <div class="row" style="margin-top:10px;justify-content:flex-start">
+    <button class="btn" id="zCopy">Für Claude kopieren</button><button class="btn sec" id="zClear">Leeren</button></div></main>`;
+}
+function vMehr() {
+  return header("Mehr", { search: false }) + `<main><div class="list">
+    <button class="li" id="mLock"><span class="t"><b>Jetzt sperren</b></span><span class="chev">›</span></button>
+    <button class="li" id="mUpd"><span class="t"><b>Nach Aktualisierung suchen</b><small>Stand: ${esc(DATA.stand)}</small></span><span class="chev">›</span></button>
+    ${Object.keys(codeEdits()).length ? `<button class="li" id="mCodes"><span class="t"><b>Code-Änderungen an Claude übergeben</b><small>${Object.keys(codeEdits()).length} Änderung(en) – kopieren und im Chat einfügen</small></span><span class="chev">›</span></button>` : ""}
+    ${TEAM ? `<button class="li" data-go="name"><span class="t"><b>Mein Name</b><small>${esc(LS.get("name", "–"))} – erscheint bei deinen Beiträgen</small></span><span class="chev">›</span></button>
+    <button class="li" id="mSync"><span class="t"><b>Team-Beiträge abgleichen</b><small>${teamStatus()}</small></span><span class="chev">›</span></button>
+    <button class="li" data-go="zettel"><span class="t"><b>Notizzettel</b><small>Nur auf diesem Gerät</small></span><span class="chev">›</span></button>` : ""}
+    <button class="li" id="mReset"><span class="t"><b>PIN zurücksetzen</b><small>Danach einmal mit Passwort entsperren</small></span><span class="chev">›</span></button>
+  </div>
+  <p style="color:var(--mut);font-size:13px;margin-top:16px">Alle Inhalte sind verschlüsselt auf diesem Gerät gespeichert und funktionieren ohne Netz. Nach 5 Minuten im Hintergrund sperrt sich die App.</p></main>`;
+}
+
+
+
+/* ---------- Team: gemeinsame Beiträge über GitHub ---------- */
+const TEAM = !!(window.KCFG && window.KCFG.team), REPO = (window.KCFG || {}).repo;
+let TEAMNOTES = null, PAT = null, TEAMV = {};  // TEAMV: id -> [Versionen]
+const NOTES = () => TEAMNOTES || DATA.notes;
+const u8b64 = (u) => { let s = ""; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+async function encB(obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, KEY, te.encode(JSON.stringify(obj))); const out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12); return u8b64(out); }
+async function decB(b64s) { return JSON.parse(td.decode(await dec(KEY, b64(b64s)))); }
+const fmtD = (ms) => new Date(ms).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+// Mini-Markdown für Team-Texte
+function mdHtml(src) {
+  const pdf = DATA.pdfs || {}, lines = String(src || "").replace(/\r/g, "").split("\n"); let out = "", i = 0;
+  const inl = (s) => esc(s).replace(/!\[\[([^\]]+)\]\]/g, (m, n) => pdf[n] ? `<button class="pdf" data-pdf="${pdf[n].f}" data-name="${esc(n)}"><span>PDF öffnen</span><small>${(pdf[n].s / 1e6).toFixed(1)} MB</small></button>` : `<span class="missing">Fehlt: ${esc(n)}</span>`)
+    .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, a, b) => `<a class="wl" data-note="${a}">${b || a}</a>`)
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*]+)\*/g, "$1<i>$2</i>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  while (i < lines.length) {
+    let l = lines[i];
+    if (/^#{1,3}\s/.test(l)) { const n = l.match(/^#+/)[0].length; out += `<h${n + 1}>${inl(l.replace(/^#+\s*/, ""))}</h${n + 1}>`; i++; continue; }
+    if (/^\|/.test(l)) { const rows = []; while (i < lines.length && /^\|/.test(lines[i])) rows.push(lines[i++]);
+      const cells = (r) => r.replace(/^\||\|$/g, "").split("|").map((c) => c.trim()); const body = rows.filter((r) => !/^\|\s*-/.test(r));
+      out += `<div class="tw"><table><thead><tr>${cells(body[0]).map((c) => `<th>${inl(c)}</th>`).join("")}</tr></thead><tbody>${body.slice(1).map((r) => `<tr>${cells(r).map((c) => `<td>${inl(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; continue; }
+    if (/^\s*([-*]|\d+\.)\s/.test(l)) { const ol = /^\s*\d+\./.test(l); let items = ""; while (i < lines.length && /^\s*([-*]|\d+\.)\s/.test(lines[i])) items += `<li>${inl(lines[i++].replace(/^\s*([-*]|\d+\.)\s/, ""))}</li>`; out += ol ? `<ol>${items}</ol>` : `<ul>${items}</ul>`; continue; }
+    if (/^>\s*/.test(l)) { let q = ""; while (i < lines.length && /^>/.test(lines[i])) q += inl(lines[i++].replace(/^>\s*(\[!\w+\]\s*)?/, "")) + " "; out += `<div class="callout">${q}</div>`; continue; }
+    if (!l.trim()) { i++; continue; }
+    let p = []; while (i < lines.length && lines[i].trim() && !/^(#|\||>|\s*([-*]|\d+\.)\s)/.test(lines[i])) p.push(inl(lines[i++])); out += `<p>${p.join("<br>")}</p>`;
+  }
+  return out;
+}
+const plainOf = (h) => { const d = document.createElement("div"); d.innerHTML = h.replace(/<\/(h\d|p|li|td|th|div)>/g, "$& "); return d.textContent.replace(/\s+/g, " ").trim(); };
+function mergeTeam() {
+  const base = DATA.notes.map((n) => ({ ...n })), byId = Object.fromEntries(base.map((n) => [n.id, n]));
+  const out = base;
+  Object.entries(TEAMV).forEach(([id, vs]) => {
+    vs.sort((a, b) => a.at - b.at); const last = vs[vs.length - 1], first = vs[0];
+    const isBase = id.startsWith("b:"), bn = isBase ? byId[id.slice(2)] : null;
+    const tm = { by: last.by, at: last.at, firstBy: isBase ? null : first.by, firstAt: first.at, n: vs.length, isNew: !isBase && vs.length === 1 };
+    if (last.del) { if (bn) out.splice(out.indexOf(bn), 1); return; }
+    const h = mdHtml(last.md);
+    if (bn) Object.assign(bn, { t: last.t, c: last.c, md: last.md, h, x: plainOf(h), tm, inl: false, empty: false });
+    else out.push({ id, t: last.t, c: last.c, g: [], md: last.md, h, x: plainOf(h), k: "note", tm });
+  });
+  TEAMNOTES = out;
+}
+// Beitrags-ID: Basisnotiz "b:<id>", neue Einträge "t:<zufall>"
+const teamIdOf = (n) => (n.id.startsWith("t:") ? n.id : "b:" + n.id);
+const routeIdOf = (tid) => (tid.startsWith("b:") ? tid.slice(2) : tid);
+function teamMeta(n) {
+  if (!n.tm) return `<span style="font-size:12.5px;color:var(--mut)">Ursprungsfassung</span>`;
+  return `<span style="font-size:12.5px;color:var(--mut)">${n.tm.firstBy ? `Erstellt von <b>${esc(n.tm.firstBy)}</b> · ` : ""}${n.tm.n > 1 || !n.tm.firstBy ? `Zuletzt geändert von <b>${esc(n.tm.by)}</b>, ` : ""}${fmtD(n.tm.at)}</span>`;
+}
+function teamNewHtml() {
+  const r = NOTES().filter((n) => n.tm).sort((a, b) => b.tm.at - a.tm.at).slice(0, 5);
+  const q = LS.get("queue", []).length;
+  return `<h2 class="sec">Neu im Team${q ? ` · ${q} wartet auf Netz` : ""}</h2>` + (r.length ? `<div class="list">${r.map(noteRow).join("")}</div>`
+    : `<p style="color:var(--mut);margin:0">Noch keine Beiträge. Öffne einen Eintrag und tippe auf „Bearbeiten“ oder lege mit + einen neuen an.</p>`);
+}
+function teamStatus() { const q = LS.get("queue", []).length, s = LS.get("lastSync", 0); return (q ? `${q} Beitrag/Beiträge warten auf Netz · ` : "") + (s ? "Zuletzt abgeglichen " + fmtD(s) : "Noch nicht abgeglichen"); }
+async function gh(path, opt = {}) {
+  return fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, { ...opt, headers: { Authorization: "Bearer " + PAT, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opt.headers || {}) } });
+}
+async function loadCache() {
+  TEAMV = {}; const cache = LS.get("teamCache", {});
+  for (const [name, b] of Object.entries(cache)) { try { const v = await decB(b); (TEAMV[v.id] = TEAMV[v.id] || []).push(v); } catch {} }
+  for (const q of LS.get("queue", [])) { try { const v = await decB(q.b); (TEAMV[v.id] = TEAMV[v.id] || []).push(v); } catch {} }
+  mergeTeam();
+}
+let syncing = false;
+async function teamSync(loud) {
+  if (!PAT || syncing) return; if (!navigator.onLine) { loud && toast("Kein Netz – später erneut"); return; } syncing = true;
+  try {
+    // 1) Warteschlange senden
+    const queue = LS.get("queue", []), left = [];
+    for (const q of queue) {
+      const r = await gh("beitraege/" + q.name, { method: "PUT", body: JSON.stringify({ message: "Beitrag " + q.name, content: q.b64 }) });
+      if (r.ok || r.status === 422) { const c = LS.get("teamCache", {}); c[q.name] = q.b; LS.set("teamCache", c); } else left.push(q);
+    }
+    LS.set("queue", left);
+    // 2) Neue Beiträge holen
+    const r = await gh("beitraege?per_page=1000&t=" + Date.now());
+    if (r.ok) {
+      const list = await r.json(), cache = LS.get("teamCache", {});
+      for (const f of list) if (f.type === "file" && f.name.endsWith(".b64") && !cache[f.name]) {
+        const fr = await gh("beitraege/" + f.name, { headers: { Accept: "application/vnd.github.raw+json" } });
+        if (fr.ok) cache[f.name] = (await fr.text()).trim();
+      }
+      LS.set("teamCache", cache); LS.set("lastSync", Date.now());
+    } else if (r.status !== 404) throw new Error("HTTP " + r.status);
+    else LS.set("lastSync", Date.now());
+    await loadCache(); loud && toast("Abgeglichen");
+  } catch (e) { loud && toast("Abgleich fehlgeschlagen"); }
+  syncing = false;
+}
+async function teamInit() {
+  try { const k = await (await fetch("key.json")).json(); if (k.pat) PAT = td.decode(await dec(KEY, b64(k.pat))); } catch {}
+  $("#plusBtn").dataset.go = "neu"; $("#plusBtn").setAttribute("aria-label", "Neuer Eintrag");
+  await loadCache(); teamSync(false);
+}
+addEventListener("online", () => TEAM && DATA && teamSync(false).then(() => !location.hash && route()));
+document.addEventListener("visibilitychange", () => { if (TEAM && DATA && !document.hidden) teamSync(false); });
+async function saveVersion(v) {
+  const name = Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8) + ".b64", b = await encB(v);
+  const q = LS.get("queue", []); q.push({ name, b, b64: btoa(b) }); LS.set("queue", q);
+  (TEAMV[v.id] = TEAMV[v.id] || []).push(v); mergeTeam(); teamSync(false);
+}
+function vEdit(rid, cat) {
+  const n = rid ? NOTES().find((x) => x.id === rid) : null;
+  if (rid && !n) return vHome();
+  const md = n ? (n.md != null ? n.md : "") : "";
+  const cats = DATA.cats.filter((c) => c.id !== "kodierung");
+  return header(n ? "Bearbeiten" : "Neuer Eintrag", { back: "Zurück", search: false }) + `<main><div style="display:flex;flex-direction:column;gap:10px">
+    <label class="fl">Titel<input id="eTi" value="${esc(n ? n.t : "")}" autocomplete="off"></label>
+    <label class="fl">Bereich<select id="eCa">${cats.map((c) => `<option value="${c.id}"${(n ? n.c : cat || "orga") === c.id ? " selected" : ""}>${esc(c.n)}</option>`).join("")}</select></label>
+    <label class="fl">Text<textarea id="eMd" style="min-height:320px;font-family:ui-monospace,Menlo,monospace;font-size:14px">${esc(md)}</textarea></label>
+    <p style="color:var(--mut);font-size:12.5px;margin:0"># Überschrift · - Aufzählung · **fett** · Tabellen mit | Spalte | Spalte |</p>
+    <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="eSv">Speichern als ${esc(LS.get("name", ""))}</button><button class="btn sec" data-back>Abbrechen</button>
+    ${n && (n.tm || n.id.startsWith("t:")) ? `<button class="btn del" id="eDl">Löschen</button>` : ""}</div></div></main>`;
+}
+let editId = null;
+function wireEdit() {
+  const h = decodeURIComponent(location.hash.slice(1)).split("/"); editId = h[0] === "edit" ? h[1] : null;
+  $("#eSv").onclick = async () => {
+    const t = $("#eTi").value.trim(), md = $("#eMd").value, c = $("#eCa").value;
+    if (!t) return toast("Bitte einen Titel eingeben");
+    const n = editId ? NOTES().find((x) => x.id === editId) : null;
+    const id = n ? teamIdOf(n) : "t:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    await saveVersion({ id, t, c, md, by: LS.get("name", "?"), at: Date.now() });
+    toast(navigator.onLine ? "Gespeichert" : "Gespeichert – wird gesendet, sobald Netz da ist");
+    location.replace("#n/" + routeIdOf(id));
+  };
+  if ($("#eDl")) $("#eDl").onclick = async () => {
+    if (!confirm("Eintrag für alle löschen? Im Verlauf bleibt er sichtbar.")) return;
+    const n = NOTES().find((x) => x.id === editId);
+    await saveVersion({ id: teamIdOf(n), t: n.t, c: n.c, md: n.md || "", del: 1, by: LS.get("name", "?"), at: Date.now() });
+    toast("Gelöscht"); location.replace("#cat/" + n.c);
+  };
+}
+function vHist(rid) {
+  const n = NOTES().find((x) => x.id === rid), tid = n ? teamIdOf(n) : (rid.startsWith("t:") ? rid : "b:" + rid);
+  const vs = (TEAMV[tid] || []).slice().sort((a, b) => b.at - a.at);
+  return header("Verlauf", { back: "Zurück", search: false }) + `<main>${vs.map((v, i) => `<details class="list" style="padding:10px 14px;margin-bottom:8px"${i === 0 ? " open" : ""}>
+    <summary><b>${esc(v.by)}</b> · ${fmtD(v.at)}${v.del ? " · gelöscht" : ""}${i === 0 ? " · aktuell" : ""}</summary><article style="border:0;padding:6px 0 0">${mdHtml(v.md)}</article></details>`).join("")}
+    ${tid.startsWith("b:") ? `<p style="color:var(--mut);font-size:13px">Davor: Ursprungsfassung aus der Sammlung.</p>` : ""}</main>`;
+}
+function vName() {
+  return header("Dein Name", { search: false }) + `<main><p style="color:var(--mut)">Er erscheint bei allem, was du anlegst oder änderst. Am besten Vor- und Nachname.</p>
+    <label class="fl">Name<input id="nmI" value="${esc(LS.get("name", ""))}" autocomplete="name" placeholder="z. B. Lena Müller"></label>
+    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="nmS">Speichern</button></div></main>`;
+}
+function wireName() { $("#nmS").onclick = () => { const v = $("#nmI").value.trim(); if (v.length < 2) return toast("Bitte Namen eingeben"); LS.set("name", v); toast("Hallo " + v); location.replace("#"); }; }
+
+/* ---------- Codes (ICD/OPS) ---------- */
+const codeEdits = () => LS.get("codeEdits", {});
+function allCodes() {
+  const ed = codeEdits(), out = [];
+  DATA.codes.forEach((c) => { const e = ed[c.id]; if (e && e.del) return; out.push(e ? { ...c, ...e, own: 1 } : c); });
+  Object.entries(ed).forEach(([id, e]) => { if (e.added && !e.del) out.push({ id, ...e, own: 1 }); });
+  return out;
+}
+let codeSys = "Alle";
+const SP_ORDER = ["Schwangerschaft", "Abort und EUG", "Geburt", "Nachgeburt und Wochenbett", "Endometriose", "Myome", "Hysterektomie und Adnexe", "Diagnostik"];
+const spSlug = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const spOf = (c) => c.sp || "Eigene";
+function sparten() {
+  const m = {}; allCodes().forEach((c) => (m[spOf(c)] = (m[spOf(c)] || 0) + 1));
+  return Object.keys(m).sort((a, b) => ((SP_ORDER.indexOf(a) + 1) || 99) - ((SP_ORDER.indexOf(b) + 1) || 99)).map((n) => ({ n, k: spSlug(n), cnt: m[n] }));
+}
+let selMode = false, sel = new Set();
+const codeRow = (c, q, showSp) => selMode ? `<button class="crow selrow${sel.has(c.id) ? " on" : ""}" data-sel="${c.id}"><span class="chk" aria-hidden="true"></span><span class="cbtn ${c.s === "OPS" ? "ops" : ""}" style="display:flex;align-items:center;justify-content:center">${esc(c.c)}</span><span class="ct">${esc(c.t)}<small>${esc(spOf(c))}</small></span></button>` : `<div class="crow"><button class="cbtn ${c.s === "OPS" ? "ops" : ""}" data-code="${esc(c.c)}">${q ? hi(c.c, q) : esc(c.c)}</button>
+  <span class="ct">${q ? hi(c.t, q) : esc(c.t)}${c.own ? '<span class="own">eigene</span>' : ""}<small>${[c.s, showSp ? spOf(c) : "", c.sec && c.sec !== c.s ? c.sec : ""].filter(Boolean).map(esc).join(" · ")}</small></span>
+  <button class="edit" data-edit="${c.id}" aria-label="Bearbeiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>`;
+function codeMatch(c, words) { const n = norm(c.c + " " + c.t + " " + (c.sec || "") + " " + spOf(c) + " " + c.s); return words.every((w) => n.includes(w) || n.replace(/[.\-]/g, "").includes(w.replace(/[.\-]/g, ""))); }
+// sp = Sparten-Slug oder "" (alle)
+function codesListHtml(q, sp) {
+  const words = norm(q || "").split(/\s+/).filter(Boolean);
+  let cs = allCodes().filter((c) => (codeSys === "Alle" || c.s === codeSys) && (!sp || spSlug(spOf(c)) === sp));
+  if (!words.length && !sp) {
+    // Übersicht der Sparten
+    const sps = sparten().map((s) => ({ ...s, cnt: cs.filter((c) => spOf(c) === s.n).length })).filter((s) => s.cnt);
+    return `<h2 class="sec">Sparten</h2><div class="tiles">${sps.map((s, i) => `<button class="tile" data-go="codes/${s.k}">${spIcon(i)}<b>${esc(s.n)}</b><small>${s.cnt} Codes</small></button>`).join("")}</div>`;
+  }
+  if (words.length) cs = cs.filter((c) => codeMatch(c, words))
+    .sort((a, b) => (norm(b.c).startsWith(words[0]) ? 1 : 0) - (norm(a.c).startsWith(words[0]) ? 1 : 0));
+  if (!cs.length) return `<p style="color:var(--mut);margin-top:16px">Kein Code gefunden${q ? ` zu „${esc(q)}“` : ""}.</p>`;
+  if (words.length) return `<h2 class="sec">${cs.length} Treffer</h2><div class="list">${cs.map((c) => codeRow(c, words[0], !sp)).join("")}</div>`;
+  const secs = []; cs.forEach((c) => { const k = c.sec || "Ohne Bereich"; let s = secs.find((x) => x.k === k); if (!s) secs.push((s = { k, items: [] })); s.items.push(c); });
+  const open = LS.get("openSec", {});
+  return `<div class="row" style="justify-content:flex-end;margin-top:10px"><button class="back" id="cAll">${secs.every((s) => open[sp + "|" + s.k]) ? "Alle zuklappen" : "Alle aufklappen"}</button></div>`
+    + secs.map((s) => { const o = selMode || open[sp + "|" + s.k];
+      return `<button class="fold${o ? " open" : ""}" data-fold="${esc(sp + "|" + s.k)}"><span>${esc(s.k)}</span><small>${s.items.length}</small><span class="chev">›</span></button>${o ? `<div class="list">${s.items.map((c) => codeRow(c)).join("")}</div>` : ""}`; }).join("");
+}
+let codeSp = "";
+const SP_COL = [["#FDEBDD", "#9A4A0C"], ["#FBE4E6", "#A3243B"], ["#DDEFEE", "#0b6665"], ["#E6E9F7", "#3B4AA0"], ["#EEE6F3", "#6B3D8A"], ["#E8F3E2", "#3D6B22"], ["#F1F1EC", "#5B5A4A"], ["#E8EEF9", "#2F4F8F"]];
+const spIcon = (i) => { const [bg, fg] = SP_COL[i % SP_COL.length]; return `<i style="background:${bg}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="2" aria-hidden="true"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg></i>`; };
+function vCodes(sp) {
+  codeSp = sp || "";
+  const spName = sp ? (sparten().find((s) => s.k === sp) || { n: "Kodierung" }).n : "";
+  const n = Object.keys(codeEdits()).length;
+  return header(sp ? spName : "Kodierung", { back: sp ? "Kodierung" : null, ph: sp ? `In ${spName} suchen` : "Alle Codes durchsuchen, z. B. HELLP, 5-749",
+      right: `<button class="btn" id="cAdd" style="min-height:40px;padding:0 14px">+ Code</button>` })
+    .replace("</header>", `<div class="seg" id="cSeg">${["Alle", "ICD", "OPS"].map((s) => `<button class="${s === codeSys ? "on" : ""}" data-sys="${s}">${s}</button>`).join("")}</div></header>`)
+    + `<main>${sp ? `<div class="row" style="justify-content:flex-start;margin-top:6px"><button class="btn sec" id="cSel" style="min-height:36px;padding:0 12px;font-size:14px">${selMode ? "Fertig" : "Auswählen und verschieben"}</button></div>` : ""}<p style="color:var(--mut);font-size:13px;margin:6px 0 0">Tippen auf den Code kopiert ihn. Vor der Abrechnung mit dem aktuellen Katalog im SAP abgleichen.${n ? ` <b>${n} eigene Änderung${n > 1 ? "en" : ""}</b> – unter Mehr an Claude übergeben.` : ""}</p><div id="cres">${codesListHtml("", codeSp)}</div></main>`;
+}
+function selBar() {
+  let b = $("#selbar"); if (!selMode) { b && b.remove(); return; }
+  if (!b) { b = document.createElement("div"); b.id = "selbar"; document.body.appendChild(b); }
+  b.innerHTML = `<div><b>${sel.size} ausgewählt</b><button class="btn" id="sMove" ${sel.size ? "" : "disabled"} style="min-height:40px">Verschieben nach …</button></div>`;
+  $("#sMove").onclick = moveSheet;
+}
+function moveSheet() {
+  const d = document.createElement("div"); d.id = "sheet";
+  const cur = (sparten().find((s) => s.k === codeSp) || {}).n;
+  d.innerHTML = `<div class="box" role="dialog" aria-label="Verschieben"><b style="font-size:18px">${sel.size} Code${sel.size > 1 ? "s" : ""} verschieben nach</b>
+    <div class="tiles">${sparten().filter((s) => s.n !== cur).map((s) => `<button class="tile" data-to="${esc(s.n)}"><b>${esc(s.n)}</b><small>${s.cnt} Codes</small></button>`).join("")}</div>
+    <label>Oder neue Sparte<input id="mNew" placeholder="z. B. Lieblingscodes" autocomplete="off"></label>
+    <div class="row" style="justify-content:flex-start"><button class="btn" id="mGo">In neue Sparte</button><button class="btn sec" id="mX">Abbrechen</button></div></div>`;
+  document.body.appendChild(d);
+  const go = (to) => { if (!to) return; const ed = codeEdits(); sel.forEach((id) => (ed[id] = { ...(ed[id] || {}), sp: to })); LS.set("codeEdits", ed);
+    toast(`${sel.size} nach „${to}“ verschoben`); sel.clear(); d.remove(); selBar(); refreshCodes(); };
+  d.onclick = (e) => { const tb = e.target.closest("[data-to]"); if (tb) return go(tb.dataset.to); if (e.target === d) d.remove(); };
+  $("#mGo").onclick = () => go($("#mNew").value.trim()); $("#mX").onclick = () => d.remove();
+}
+function editCode(id) {
+  const c = id ? allCodes().find((x) => x.id === id) : { s: codeSys === "OPS" ? "OPS" : "ICD", c: "", t: "", sec: "" };
+  if (!c) return;
+  const secs = [...new Set(allCodes().map((x) => x.sec).filter(Boolean))];
+  const d = document.createElement("div"); d.id = "sheet";
+  d.innerHTML = `<div class="box" role="dialog" aria-label="Code bearbeiten">
+    <b style="font-size:18px">${id ? "Code bearbeiten" : "Neuer Code"}</b>
+    <label>System<select id="eS"><option${c.s === "ICD" ? " selected" : ""}>ICD</option><option${c.s === "OPS" ? " selected" : ""}>OPS</option></select></label>
+    <label>Code<input id="eC" value="${esc(c.c)}" autocomplete="off" autocapitalize="characters"></label>
+    <label>Bedeutung<input id="eT" value="${esc(c.t)}" autocomplete="off"></label>
+    <label>Sparte<input id="eP" value="${esc(c.sp || (codeSp ? (sparten().find((s) => s.k === codeSp) || {}).n || "" : ""))}" list="ePl" autocomplete="off"><datalist id="ePl">${sparten().map((s) => `<option value="${esc(s.n)}">`).join("")}</datalist></label>
+    <label>Bereich<input id="eB" value="${esc(c.sec || "")}" list="eBl" autocomplete="off"><datalist id="eBl">${secs.map((s) => `<option value="${esc(s)}">`).join("")}</datalist></label>
+    <div class="row" style="justify-content:flex-start;flex-wrap:wrap">
+      <button class="btn" id="eSave">Speichern</button><button class="btn sec" id="eCancel">Abbrechen</button>
+      ${id ? `<button class="btn del" id="eDel">Löschen</button>` : ""}
+      ${id && codeEdits()[id] && !codeEdits()[id].added ? `<button class="btn sec" id="eReset">Original</button>` : ""}
+    </div></div>`;
+  document.body.appendChild(d);
+  const close = () => { d.remove(); refreshCodes(); };
+  d.onclick = (e) => { if (e.target === d) d.remove(); };
+  $("#eCancel").onclick = () => d.remove();
+  $("#eSave").onclick = () => {
+    const v = { s: $("#eS").value, c: $("#eC").value.trim(), t: $("#eT").value.trim(), sp: $("#eP").value.trim() || "Eigene", sec: $("#eB").value.trim() };
+    if (!v.c || !v.t) return toast("Code und Bedeutung ausfüllen");
+    const ed = codeEdits();
+    if (id) ed[id] = { ...(ed[id] || {}), ...v }; else ed["e" + Date.now().toString(36)] = { ...v, added: 1 };
+    LS.set("codeEdits", ed); toast("Gespeichert"); close();
+  };
+  if ($("#eDel")) $("#eDel").onclick = () => { const ed = codeEdits(); if (ed[id] && ed[id].added) delete ed[id]; else ed[id] = { ...(ed[id] || {}), del: 1 }; LS.set("codeEdits", ed); toast("Gelöscht"); close(); };
+  if ($("#eReset")) $("#eReset").onclick = () => { const ed = codeEdits(); delete ed[id]; LS.set("codeEdits", ed); toast("Original wiederhergestellt"); close(); };
+  setTimeout(() => (id ? $("#eT") : $("#eC")).focus(), 50);
+}
+function refreshCodes() { if (!location.hash.startsWith("#codes")) return; const q = $("#q") ? $("#q").value.trim() : ""; route(); if (q) { $("#q").value = q; $("#q").oninput(); } }
+function codeEditsText() {
+  const ed = codeEdits(), orig = Object.fromEntries(DATA.codes.map((c) => [c.id, c]));
+  return Object.entries(ed).map(([id, e]) => e.added ? `NEU: ${e.s} ${e.c} – ${e.t} (Sparte: ${e.sp || "-"}, Bereich: ${e.sec || "-"})`
+    : e.del ? `LÖSCHEN: ${orig[id] ? orig[id].s + " " + orig[id].c + " – " + orig[id].t : id}`
+    : `ÄNDERN: ${orig[id] ? orig[id].s + " " + orig[id].c : id} → ${e.s} ${e.c} – ${e.t} (Sparte: ${e.sp || "-"}, Bereich: ${e.sec || "-"})`).join("\n");
+}
+
+/* ---------- Suche ---------- */
+const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss");
+function hi(text, q) {
+  const i = norm(text).indexOf(norm(q)); if (i < 0) return esc(text);
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
+}
+function snippet(x, q) {
+  const i = norm(x).indexOf(norm(q)); if (i < 0) return esc(x.slice(0, 90));
+  const s = Math.max(0, i - 35); const part = (s ? "…" : "") + x.slice(s, i + q.length + 55) + "…";
+  return hi(part, q);
+}
+function searchHtml(q, onlyPhones) {
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const match = (t) => { const n = norm(t); return words.every((w) => n.includes(w)); };
+  const ph = DATA.phones.filter((p) => match(p.n + " " + p.sec + " " + p.v));
+  const cs = onlyPhones ? [] : allCodes().filter((c) => codeMatch(c, words)).slice(0, 40);
+  const ns = onlyPhones ? [] : NOTES().filter((n) => n.c !== "kodierung" && match(n.t + " " + n.x + " " + n.g.join(" ") + " " + catName(n.c)))
+    .sort((a, b) => (match(b.t) ? 1 : 0) - (match(a.t) ? 1 : 0));
+  if (!ph.length && !ns.length && !cs.length) return `<p style="color:var(--mut);margin-top:16px">Nichts gefunden zu „${esc(q)}“.</p>`;
+  let h = "";
+  if (ns.length) h += `<h2 class="sec">Einträge (${ns.length})</h2><div class="list">${ns.map((n) => `<button class="li" data-go="${n.k === "phone" ? "tel" : "n/" + n.id}"><span class="t"><b>${hi(n.t, words[0])}</b><small>${snippet(n.x, words[0])}</small></span>${tag(n.c, catName(n.c))}</button>`).join("")}</div>`;
+  if (ph.length) h += `<h2 class="sec">Telefon (${ph.length})</h2><div class="list">${ph.map(phoneRow).join("")}</div>`;
+  if (cs.length) h += `<h2 class="sec">Codes (${cs.length})</h2><div class="list">${cs.map((c) => codeRow(c, words[0], true)).join("")}</div>`;
+  return h;
+}
+
+/* ---------- Router ---------- */
+let inlineDoc = null;
+function freeInline() { try { inlineDoc && inlineDoc.destroy(); } catch {} inlineDoc = null; renderToken++; }
+function route() {
+  if (!DATA) return;
+  freeInline();
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h.startsWith("codes/") && selMode) { selMode = false; sel.clear(); selBar(); }
+  const [v, a] = h.split("/");
+  Q = "";
+  let html, after = null;
+  if (v === "cat" && a === "kodierung") { location.replace("#codes"); return; }
+  if (v === "cat") html = vCat(a);
+  else if (v === "n") { html = vNote(a); after = () => afterNote(NOTES().find((x) => x.id === a)); }
+  else if (v === "tel") html = vTel();
+  else if (v === "fav") html = vFav();
+  else if (v === "zettel") html = vZettel();
+  else if (v === "mehr") html = vMehr();
+  else if (v === "codes") html = vCodes(a);
+  else if (TEAM && v === "edit") { html = vEdit(a); after = wireEdit; }
+  else if (TEAM && v === "neu") { html = vEdit(null, a); after = wireEdit; }
+  else if (TEAM && v === "hist") html = vHist(a);
+  else if (TEAM && v === "name") { html = vName(); after = wireName; }
+  else html = vHome();
+  $("#app").innerHTML = html; window.scrollTo(0, 0);
+  document.querySelectorAll("nav.bar button").forEach((b) => b.classList.toggle("on", b.dataset.go === (v || "")));
+  wire(v); after && after();
+}
+function wire(v) {
+  const q = $("#q");
+  if (q && v === "codes") {
+    q.oninput = () => { Q = q.value.trim(); $("#qx").classList.toggle("hidden", !Q); $("#cres").innerHTML = codesListHtml(Q, codeSp); };
+    $("#qx").onclick = () => { q.value = ""; q.oninput(); q.focus(); };
+    $("#cSeg").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; codeSys = b.dataset.sys;
+      [...$("#cSeg").children].forEach((x) => x.classList.toggle("on", x === b)); q.oninput(); };
+    $("#cAdd").onclick = () => editCode(null);
+    if ($("#cSel")) $("#cSel").onclick = () => { selMode = !selMode; sel.clear(); refreshCodes(); };
+    $("#cres").onclick = (e) => {
+      const f = e.target.closest("[data-fold]"); if (f) { const o = LS.get("openSec", {}); o[f.dataset.fold] = !o[f.dataset.fold]; LS.set("openSec", o); $("#cres").innerHTML = codesListHtml(Q, codeSp); return; }
+      if (e.target.closest("#cAll")) { const o = LS.get("openSec", {}), keys = [...document.querySelectorAll("[data-fold]")].map((x) => x.dataset.fold), all = keys.every((k) => o[k]);
+        keys.forEach((k) => (o[k] = !all)); LS.set("openSec", o); $("#cres").innerHTML = codesListHtml(Q, codeSp); return; }
+      const s = e.target.closest("[data-sel]"); if (s) { sel.has(s.dataset.sel) ? sel.delete(s.dataset.sel) : sel.add(s.dataset.sel); s.classList.toggle("on"); selBar(); }
+    };
+    selBar();
+  } else if (q) {
+    const base = $("#res").innerHTML;
+    q.oninput = () => { Q = q.value.trim(); $("#qx").classList.toggle("hidden", !Q); $("#res").innerHTML = Q ? searchHtml(Q, v === "tel") : base; };
+    $("#qx").onclick = () => { q.value = ""; q.oninput(); q.focus(); };
+  }
+  if (v === "zettel") {
+    $("#zt").oninput = (e) => LS.set("zettel", e.target.value);
+    $("#zCopy").onclick = () => copy("Für die Klinik-App:\n" + $("#zt").value, null);
+    $("#zClear").onclick = () => { if ($("#zt").value && confirm("Notizzettel wirklich leeren?")) { $("#zt").value = ""; LS.set("zettel", ""); } };
+  }
+  if (v === "mehr") {
+    $("#mLock").onclick = lock;
+    $("#mUpd").onclick = checkUpdate;
+    if ($("#mSync")) $("#mSync").onclick = async () => { toast("Gleiche ab …"); await teamSync(true); route(); };
+    $("#mReset").onclick = async () => { await forget(); lock(); };
+    if ($("#mCodes")) $("#mCodes").onclick = () => copy("Klinik-App, Code-Änderungen bitte dauerhaft übernehmen:\n" + codeEditsText(), null, true);
+  }
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-go],[data-back],[data-copy],[data-fav],[data-pdf],[data-code],[data-edit],a.wl");
+  if (!t) return;
+  if (t.dataset.code != null) return copy(t.dataset.code, t, true);
+  if (t.dataset.edit) return editCode(t.dataset.edit);
+  if (t.dataset.copy != null) return copy(t.dataset.copy, t);
+  if (t.dataset.fav) { toggleFav(t.dataset.fav); t.classList.toggle("on"); toast(t.classList.contains("on") ? "Zu Favoriten hinzugefügt" : "Aus Favoriten entfernt"); return; }
+  if (t.dataset.pdf) return openPdf(t.dataset.pdf, t.dataset.name);
+  if (t.classList.contains("wl")) { const n = noteBy(t.dataset.note); if (n) location.hash = "n/" + n.id; else if (t.dataset.note === "Telefonbuch") location.hash = "tel"; return; }
+  if (t.dataset.back != null) { history.length > 1 ? history.back() : (location.hash = ""); return; }
+  location.hash = t.dataset.go;
+});
+addEventListener("hashchange", route);
+addEventListener("online", () => !location.hash && route());
+addEventListener("offline", () => !location.hash && route());
+
+/* ---------- PDF ---------- */
+let pdfjs = null, pdfDoc = null, scale = 1;
+async function openPdf(fid, name, existing) {
+  $("#viewer").classList.remove("hidden"); $("#vTitle").textContent = name; $("#pages").innerHTML = '<p style="color:#fff">Öffne …</p>';
+  try {
+    pdfDoc = existing || await loadPdf(fid); scale = 1; await renderPdf();
+    if (!LS.get("pinchHint")) { LS.set("pinchHint", 1); const h = document.createElement("div"); h.className = "hint"; h.textContent = "Mit zwei Fingern größer ziehen";
+      $("#viewer").appendChild(h); setTimeout(() => (h.style.opacity = 0), 2200); setTimeout(() => h.remove(), 3000); }
+  } catch (e) { $("#pages").innerHTML = '<p style="color:#fff;padding:20px">PDF konnte nicht geöffnet werden.</p>'; }
+}
+async function loadPdf(fid) {
+  pdfjs = pdfjs || await import("./pdf.min.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "./pdf.worker.min.mjs";
+  const buf = await dec(KEY, await (await fetch("data/p/" + fid + ".bin")).arrayBuffer());
+  return pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+}
+let renderToken = 0;
+// Seiten als Platzhalter anlegen, gezeichnet wird erst, wenn sie ins Bild kommen
+async function drawPages(doc, box, w, root) {
+  const tok = ++renderToken;
+  const first = (await doc.getPage(1)).getViewport({ scale: 1 }), ratio = first.height / first.width;
+  if (tok !== renderToken) return;
+  box.innerHTML = "";
+  // Pixelgrenze für iOS-Canvas (ca. 16 Mio. Pixel) einhalten
+  const dpr = Math.max(0.5, Math.min(devicePixelRatio || 1, 2, Math.sqrt(15e6 / (w * w * ratio))));
+  const io = new IntersectionObserver((ents) => ents.forEach(async (en) => {
+    const c = en.target; if (!en.isIntersecting || c.dataset.done || tok !== renderToken) return; c.dataset.done = 1;
+    const page = await doc.getPage(+c.dataset.p), vp0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: (w / vp0.width) * dpr });
+    c.width = vp.width; c.height = vp.height; c.style.height = vp.height / dpr + "px";
+    page.render({ canvasContext: c.getContext("2d"), viewport: vp });
+  }), { root, rootMargin: "1200px" });
+  for (let i = 1; i <= doc.numPages; i++) {
+    const c = document.createElement("canvas"); c.dataset.p = i; c.style.width = w + "px"; c.style.height = Math.round(w * ratio) + "px";
+    box.appendChild(c); io.observe(c);
+  }
+}
+async function inlinePdf(fid, box, name) {
+  try { const doc = await loadPdf(fid); inlineDoc = doc; await drawPages(doc, box, Math.min($("#art").clientWidth - 8, 900), null);
+    box.onclick = () => openPdf(fid, name, doc); }
+  catch (e) { box.innerHTML = '<p style="color:#B42318">PDF konnte nicht geladen werden.</p>'; }
+}
+const baseW = () => Math.min($("#pages").clientWidth - 20, 900);
+async function renderPdf() {
+  const box = $("#pages"); let pin = $("#pin");
+  if (!pin) { box.innerHTML = '<div id="pin"></div>'; pin = $("#pin"); }
+  pin.style.transform = ""; await drawPages(pdfDoc, pin, baseW() * scale, box);
+}
+// Zoomen um einen Punkt (Bildschirmkoordinaten relativ zum Ansichtsbereich), Punkt bleibt stehen
+async function zoomTo(ns, mx, my) {
+  ns = Math.max(0.6, Math.min(ns, 5)); const box = $("#pages"), k = ns / scale;
+  const px = box.scrollLeft + mx - 10, py = box.scrollTop + my - 10;
+  scale = ns; await renderPdf();
+  box.scrollLeft = px * k + 10 - mx; box.scrollTop = py * k + 10 - my;
+}
+(() => {
+  const box = $("#pages"); let g = null;
+  const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  box.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 2 || !$("#pin")) return;
+    const r = box.getBoundingClientRect(), mx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, my = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top;
+    g = { d0: dist(e.touches), mx, my, r: 1 };
+    const pin = $("#pin"); pin.style.transformOrigin = `${box.scrollLeft + mx - 10}px ${box.scrollTop + my - 10}px`;
+  }, { passive: true });
+  box.addEventListener("touchmove", (e) => {
+    if (!g || e.touches.length !== 2) return; e.preventDefault();
+    g.r = Math.max(0.6 / scale, Math.min(dist(e.touches) / g.d0, 5 / scale)); $("#pin").style.transform = `scale(${g.r})`;
+  }, { passive: false });
+  box.addEventListener("touchend", (e) => {
+    if (!g || e.touches.length) return; const s = g; g = null;
+    if (Math.abs(s.r - 1) > 0.03) zoomTo(scale * s.r, s.mx, s.my); else $("#pin").style.transform = "";
+  });
+  // Doppeltippen: zwischen Seitenbreite und 2,5-fach wechseln
+  let last = 0;
+  box.addEventListener("touchend", (e) => {
+    if (e.changedTouches.length !== 1 || e.touches.length) return; const now = Date.now();
+    if (now - last < 300) { const r = box.getBoundingClientRect(), t = e.changedTouches[0]; zoomTo(scale > 1.2 ? 1 : 2.5, t.clientX - r.left, t.clientY - r.top); last = 0; }
+    else last = now;
+  });
+  ["gesturestart", "gesturechange"].forEach((ev) => box.addEventListener(ev, (e) => e.preventDefault()));
+  // Trackpad/Mac: Strg + Scrollrad
+  box.addEventListener("wheel", (e) => { if (!e.ctrlKey) return; e.preventDefault(); const r = box.getBoundingClientRect(); zoomTo(scale * (e.deltaY < 0 ? 1.15 : 0.87), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+})();
+$("#vClose").onclick = () => { $("#viewer").classList.add("hidden"); $("#pages").innerHTML = ""; try { pdfDoc && pdfDoc !== inlineDoc && pdfDoc.destroy(); } catch {} pdfDoc = null; };
+const midZoom = (f) => { const b = $("#pages"); zoomTo(scale * f, b.clientWidth / 2, b.clientHeight / 2); };
+$("#zIn").onclick = () => midZoom(1.4);
+$("#zOut").onclick = () => midZoom(1 / 1.4);
+
+/* ---------- Updates ---------- */
+async function checkUpdate() {
+  if (!navigator.onLine) return toast("Kein Netz – Update später");
+  try {
+    const v = await (await fetch("version.json", { cache: "no-store" })).json();
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (reg) await reg.update();
+    toast(v.stand === DATA.stand ? "Alles aktuell" : "Neuer Stand wird geladen …");
+    if (v.stand !== DATA.stand) setTimeout(() => location.reload(), 1500);
+  } catch { toast("Update fehlgeschlagen"); }
+}
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded && !DATA) { reloaded = true; location.reload(); } });
+}
+if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
+start();
+</script>
+</body>
+</html>
