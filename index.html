@@ -86,6 +86,9 @@ article .tw table{margin:0}
 .fl{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
 .fl input,.fl select{height:46px;border:1px solid #DCE1E6;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
 details summary{cursor:pointer;font-size:14px}
+.pvt{display:flex;gap:12px;align-items:flex-start;background:#F6F2FB;border:1px solid #E4DAF1;border-radius:12px;padding:12px}
+.pvt input{width:22px;height:22px;margin-top:2px;accent-color:#5B3B8C}
+.pvt span{display:flex;flex-direction:column}.pvt small{color:var(--mut);font-size:13px}
 .num.ok{background:var(--acc);color:#fff}
 .back{border:0;background:none;color:var(--acc2);font-weight:600;font-size:15px;padding:0;min-height:40px}
 .star{border:0;background:none;font-size:24px;color:#C2C8CE;padding:4px 6px;line-height:1}
@@ -320,7 +323,7 @@ function vHome() {
   return header("Klinik", { right: `<span class="pill ${online ? "" : "off"}">${online ? "● bereit" : "● offline"}</span>` }) + `<main id="res">
   <h2 class="sec">Schnellwahl</h2>
   <div class="quick">${DATA.quick.map((q) => `<button data-copy="${esc(q.v)}"><span>${esc(q.n)}</span><b>${esc(q.v)}</b></button>`).join("")}</div>
-  ${TEAM ? teamNewHtml() : ""}
+  ${TEAM ? privHtml() + teamNewHtml() : ""}
   <h2 class="sec">Bereiche</h2>
   <div class="tiles">
     ${DATA.cats.filter((c) => c.id !== "orga" && c.id !== "kodierung").map((c) => `<button class="tile" data-go="cat/${c.id}">${icon(c.id)}<b>${esc(c.n)}</b><small>${counts[c.id] || 0} Einträge</small></button>`).join("")}
@@ -336,7 +339,7 @@ function recentHtml() {
   if (!r.length) return "";
   return `<h2 class="sec">Zuletzt geöffnet</h2><div class="list">${r.map(noteRow).join("")}</div>`;
 }
-const noteRow = (n) => `<button class="li" data-go="${n.k === "phone" ? "tel" : "n/" + n.id}"><span class="t"><b>${esc(n.t)}</b><small>${n.tm ? `${n.tm.isNew ? "Neu" : "Geändert"} von ${esc(n.tm.by)} · ` : ""}${n.empty ? "noch leer" : esc(n.x.slice(0, 80))}</small></span><span class="chev">›</span></button>`;
+const noteRow = (n) => `<button class="li" data-go="${n.k === "phone" ? "tel" : "n/" + n.id}"><span class="t"><b>${esc(n.t)}</b><small>${n.priv ? "🔒 Nur für dich · " : ""}${n.tm ? `${n.tm.isNew ? "Neu" : "Geändert"} von ${esc(n.tm.by)} · ` : ""}${n.empty ? "noch leer" : esc(n.x.slice(0, 80))}</small></span><span class="chev">›</span></button>`;
 
 function vCat(c) {
   const ns = NOTES().filter((n) => n.c === c);
@@ -402,6 +405,7 @@ function vMehr() {
     ${Object.keys(codeEdits()).length ? `<button class="li" id="mCodes"><span class="t"><b>Code-Änderungen an Claude übergeben</b><small>${Object.keys(codeEdits()).length} Änderung(en) – kopieren und im Chat einfügen</small></span><span class="chev">›</span></button>` : ""}
     ${TEAM ? `<button class="li" data-go="name"><span class="t"><b>Mein Name</b><small>${esc(LS.get("name", "–"))} – erscheint bei deinen Beiträgen</small></span><span class="chev">›</span></button>
     <button class="li" id="mSync"><span class="t"><b>Team-Beiträge abgleichen</b><small>${teamStatus()}</small></span><span class="chev">›</span></button>
+    <button class="li" data-go="neu/privat"><span class="t"><b>🔒 Neue eigene Notiz</b><small>Nur für dich, wird nicht geteilt</small></span><span class="chev">›</span></button>
     <button class="li" data-go="zettel"><span class="t"><b>Notizzettel</b><small>Nur auf diesem Gerät</small></span><span class="chev">›</span></button>` : ""}
     <button class="li" id="mReset"><span class="t"><b>PIN zurücksetzen</b><small>Danach einmal mit Passwort entsperren</small></span><span class="chev">›</span></button>
   </div>
@@ -412,7 +416,7 @@ function vMehr() {
 
 /* ---------- Team: gemeinsame Beiträge über GitHub ---------- */
 const TEAM = !!(window.KCFG && window.KCFG.team), REPO = (window.KCFG || {}).repo;
-let TEAMNOTES = null, PAT = null, TEAMV = {};  // TEAMV: id -> [Versionen]
+let TEAMNOTES = null, PAT = null, TEAMV = {}, PRIV = {};  // PRIV: eigene Notizen, nur auf diesem Gerät  // TEAMV: id -> [Versionen]
 const NOTES = () => TEAMNOTES || DATA.notes;
 const u8b64 = (u) => { let s = ""; const a = new Uint8Array(u); for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
 async function encB(obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, KEY, te.encode(JSON.stringify(obj))); const out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12); return u8b64(out); }
@@ -451,14 +455,22 @@ function mergeTeam() {
     if (bn) Object.assign(bn, { t: last.t, c: last.c, md: last.md, h, x: plainOf(h), tm, inl: false, empty: false });
     else out.push({ id, t: last.t, c: last.c, g: [], md: last.md, h, x: plainOf(h), k: "note", tm });
   });
+  Object.values(PRIV).forEach((p) => { const h = mdHtml(p.md); out.push({ id: p.id, t: p.t, c: p.c, g: [], md: p.md, h, x: plainOf(h), k: "note", priv: 1, at: p.at }); });
   TEAMNOTES = out;
 }
+async function loadPriv() { try { const b = LS.get("privat", ""); PRIV = b ? await decB(b) : {}; } catch { PRIV = {}; } }
+async function savePriv() { LS.set("privat", await encB(PRIV)); mergeTeam(); }
 // Beitrags-ID: Basisnotiz "b:<id>", neue Einträge "t:<zufall>"
 const teamIdOf = (n) => (n.id.startsWith("t:") ? n.id : "b:" + n.id);
 const routeIdOf = (tid) => (tid.startsWith("b:") ? tid.slice(2) : tid);
 function teamMeta(n) {
+  if (n.priv) return `<span class="tag" style="background:#EEE7F6;color:#5B3B8C">🔒 Nur für dich</span><span style="font-size:12.5px;color:var(--mut)">Nur auf diesem Gerät · ${fmtD(n.at)}</span>`;
   if (!n.tm) return `<span style="font-size:12.5px;color:var(--mut)">Ursprungsfassung</span>`;
   return `<span style="font-size:12.5px;color:var(--mut)">${n.tm.firstBy ? `Erstellt von <b>${esc(n.tm.firstBy)}</b> · ` : ""}${n.tm.n > 1 || !n.tm.firstBy ? `Zuletzt geändert von <b>${esc(n.tm.by)}</b>, ` : ""}${fmtD(n.tm.at)}</span>`;
+}
+function privHtml() {
+  const r = NOTES().filter((n) => n.priv).sort((a, b) => b.at - a.at);
+  return r.length ? `<h2 class="sec">Meine Notizen</h2><div class="list">${r.map(noteRow).join("")}</div>` : "";
 }
 function teamNewHtml() {
   const r = NOTES().filter((n) => n.tm).sort((a, b) => b.tm.at - a.tm.at).slice(0, 5);
@@ -505,7 +517,7 @@ async function teamSync(loud) {
 async function teamInit() {
   try { const k = await (await fetch("key.json")).json(); if (k.pat) PAT = td.decode(await dec(KEY, b64(k.pat))); } catch {}
   $("#plusBtn").dataset.go = "neu"; $("#plusBtn").setAttribute("aria-label", "Neuer Eintrag");
-  await loadCache(); teamSync(false);
+  await loadPriv(); await loadCache(); teamSync(false);
 }
 addEventListener("online", () => TEAM && DATA && teamSync(false).then(() => !location.hash && route()));
 document.addEventListener("visibilitychange", () => { if (TEAM && DATA && !document.hidden) teamSync(false); });
@@ -521,25 +533,35 @@ function vEdit(rid, cat) {
   const cats = DATA.cats.filter((c) => c.id !== "kodierung");
   return header(n ? "Bearbeiten" : "Neuer Eintrag", { back: "Zurück", search: false }) + `<main><div style="display:flex;flex-direction:column;gap:10px">
     <label class="fl">Titel<input id="eTi" value="${esc(n ? n.t : "")}" autocomplete="off"></label>
-    <label class="fl">Bereich<select id="eCa">${cats.map((c) => `<option value="${c.id}"${(n ? n.c : cat || "orga") === c.id ? " selected" : ""}>${esc(c.n)}</option>`).join("")}</select></label>
+    <label class="fl">Bereich<select id="eCa">${cats.map((c) => `<option value="${c.id}"${(n ? n.c : (cat && cat !== "privat" ? cat : "orga")) === c.id ? " selected" : ""}>${esc(c.n)}</option>`).join("")}</select></label>
+    ${!n ? `<label class="pvt"><input type="checkbox" id="ePv"${cat === "privat" ? " checked" : ""}><span><b>🔒 Nur für mich</b><small>Wird nicht geteilt, bleibt nur auf diesem Gerät</small></span></label>` : n.priv ? `<p style="margin:0;font-size:13px;color:#5B3B8C">🔒 Eigene Notiz – wird nicht geteilt</p>` : ""}
     <label class="fl">Text<textarea id="eMd" style="min-height:320px;font-family:ui-monospace,Menlo,monospace;font-size:14px">${esc(md)}</textarea></label>
     <p style="color:var(--mut);font-size:12.5px;margin:0"># Überschrift · - Aufzählung · **fett** · Tabellen mit | Spalte | Spalte |</p>
-    <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="eSv">Speichern als ${esc(LS.get("name", ""))}</button><button class="btn sec" data-back>Abbrechen</button>
-    ${n && (n.tm || n.id.startsWith("t:")) ? `<button class="btn del" id="eDl">Löschen</button>` : ""}</div></div></main>`;
+    <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="eSv">${n && n.priv ? "Speichern" : "Speichern als " + esc(LS.get("name", ""))}</button><button class="btn sec" data-back>Abbrechen</button>
+    ${n && (n.tm || n.priv || n.id.startsWith("t:")) ? `<button class="btn del" id="eDl">Löschen</button>` : ""}</div></div></main>`;
 }
 let editId = null;
 function wireEdit() {
   const h = decodeURIComponent(location.hash.slice(1)).split("/"); editId = h[0] === "edit" ? h[1] : null;
+  const pv = $("#ePv"), svT = $("#eSv").textContent, svL = () => ($("#eSv").textContent = pv.checked ? "🔒 Nur für mich speichern" : svT);
+  if (pv) { pv.onchange = svL; svL(); }
   $("#eSv").onclick = async () => {
     const t = $("#eTi").value.trim(), md = $("#eMd").value, c = $("#eCa").value;
     if (!t) return toast("Bitte einen Titel eingeben");
     const n = editId ? NOTES().find((x) => x.id === editId) : null;
+    if ((n && n.priv) || (!n && $("#ePv") && $("#ePv").checked)) {
+      const pid = n ? n.id : "p:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      PRIV[pid] = { id: pid, t, c, md, at: Date.now() }; await savePriv();
+      toast("Gespeichert – nur für dich"); location.replace("#n/" + pid); return;
+    }
     const id = n ? teamIdOf(n) : "t:" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     await saveVersion({ id, t, c, md, by: LS.get("name", "?"), at: Date.now() });
     toast(navigator.onLine ? "Gespeichert" : "Gespeichert – wird gesendet, sobald Netz da ist");
     location.replace("#n/" + routeIdOf(id));
   };
   if ($("#eDl")) $("#eDl").onclick = async () => {
+    const pn = NOTES().find((x) => x.id === editId);
+    if (pn && pn.priv) { if (!confirm("Eigene Notiz endgültig löschen?")) return; delete PRIV[pn.id]; await savePriv(); toast("Gelöscht"); location.replace("#"); return; }
     if (!confirm("Eintrag für alle löschen? Im Verlauf bleibt er sichtbar.")) return;
     const n = NOTES().find((x) => x.id === editId);
     await saveVersion({ id: teamIdOf(n), t: n.t, c: n.c, md: n.md || "", del: 1, by: LS.get("name", "?"), at: Date.now() });
