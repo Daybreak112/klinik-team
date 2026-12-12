@@ -89,6 +89,7 @@ details summary{cursor:pointer;font-size:14px}
 .pvt{display:flex;gap:12px;align-items:flex-start;background:#F6F2FB;border:1px solid #E4DAF1;border-radius:12px;padding:12px}
 .pvt input{width:22px;height:22px;margin-top:2px;accent-color:#5B3B8C}
 .pvt span{display:flex;flex-direction:column}.pvt small{color:var(--mut);font-size:13px}
+.updb{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 10px);z-index:60;border:0;border-radius:14px;background:var(--acc);color:#fff;font:inherit;font-weight:600;padding:14px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 .num.ok{background:var(--acc);color:#fff}
 .back{border:0;background:none;color:var(--acc2);font-weight:600;font-size:15px;padding:0;min-height:40px}
 .star{border:0;background:none;font-size:24px;color:#C2C8CE;padding:4px 6px;line-height:1}
@@ -183,8 +184,14 @@ const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const te = new TextEncoder(), td = new TextDecoder();
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const LS = { get: (k, d) => { try { const v = localStorage.getItem("klinik." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-             set: (k, v) => { try { localStorage.setItem("klinik." + k, JSON.stringify(v)); } catch {} } };
+const NSP = (window.KCFG && window.KCFG.team) ? "klinikteam." : "klinik.";
+const LS = { get: (k, d) => { try { const v = localStorage.getItem(NSP + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+             set: (k, v) => { try { localStorage.setItem(NSP + k, JSON.stringify(v)); } catch {} } };
+// Team-Daten aus der Zeit vor dem eigenen Namensraum übernehmen
+if (NSP === "klinikteam." && localStorage.getItem("klinikteam.migr") == null) {
+  ["name", "privat", "teamCache", "queue", "lastSync", "favs", "recent"].forEach((k) => { const v = localStorage.getItem("klinik." + k); if (v != null && localStorage.getItem(NSP + k) == null) localStorage.setItem(NSP + k, v); });
+  localStorage.setItem("klinikteam.migr", "1");
+}
 
 const CAT_STYLE = {
   geburtshilfe: { bg: "#FDEBDD", fg: "#9A4A0C", ic: '<circle cx="12" cy="8" r="4"/><path d="M6 21c0-4 3-7 6-7s6 3 6 7"/>' },
@@ -212,7 +219,7 @@ async function dec(key, buf) {
   return crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12));
 }
 function idb() {
-  return new Promise((res, rej) => { const r = indexedDB.open("klinik", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  return new Promise((res, rej) => { const r = indexedDB.open(NSP === "klinik." ? "klinik" : "klinik-team", 1); r.onupgradeneeded = () => r.result.createObjectStore("k"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 }
 async function idbGet(k) { const db = await idb(); return new Promise((res) => { const r = db.transaction("k").objectStore("k").get(k); r.onsuccess = () => res(r.result); r.onerror = () => res(null); }); }
 async function idbSet(k, v) { const db = await idb(); return new Promise((res) => { const t = db.transaction("k", "readwrite"); t.objectStore("k").put(v, k); t.oncomplete = res; t.onerror = res; }); }
@@ -890,16 +897,42 @@ async function checkUpdate() {
   if (!navigator.onLine) return toast("Kein Netz – Update später");
   try {
     const v = await (await fetch("version.json", { cache: "no-store" })).json();
+    if (v.stand === DATA.stand) return toast("Alles aktuell");
+    toast("Neuer Stand wird geladen …");
     const reg = await navigator.serviceWorker?.getRegistration();
-    if (reg) await reg.update();
-    toast(v.stand === DATA.stand ? "Alles aktuell" : "Neuer Stand wird geladen …");
-    if (v.stand !== DATA.stand) setTimeout(() => location.reload(), 1500);
+    if (reg) { await reg.update(); await swReady(reg); }
+    location.reload();
   } catch { toast("Update fehlgeschlagen"); }
+}
+// wartet, bis ein neuer Service Worker alles geladen hat und aktiv ist
+function swReady(reg) {
+  return new Promise((res) => {
+    const w = reg.installing || reg.waiting; if (!w) return res();
+    const done = () => w.state === "activated" || w.state === "redundant";
+    if (done()) return res();
+    w.addEventListener("statechange", () => done() && res());
+    setTimeout(res, 60000);
+  });
+}
+function updBanner() {
+  if ($("#updB")) return;
+  const d = document.createElement("button"); d.id = "updB"; d.className = "updb";
+  d.textContent = "Neue Version da – tippen zum Laden"; d.onclick = () => location.reload();
+  document.body.appendChild(d);
 }
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
   let reloaded = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded && !DATA) { reloaded = true; location.reload(); } });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloaded) return;
+    const h = location.hash;
+    if (!DATA) { reloaded = true; location.reload(); }
+    else if (!/^#(edit|neu|name)/.test(h)) updBanner();
+  });
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden || !navigator.onLine) return;
+    try { const reg = await navigator.serviceWorker.getRegistration(); reg && reg.update(); } catch {}
+  });
 }
 if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
 start();
