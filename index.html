@@ -604,7 +604,9 @@ const spSlug = (s) => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const spOf = (c) => c.sp || "Eigene";
 function sparten() {
   const m = {}; allCodes().forEach((c) => (m[spOf(c)] = (m[spOf(c)] || 0) + 1));
-  return Object.keys(m).sort((a, b) => ((SP_ORDER.indexOf(a) + 1) || 99) - ((SP_ORDER.indexOf(b) + 1) || 99)).map((n) => ({ n, k: spSlug(n), cnt: m[n] }));
+  // Kapitel der Klinik-Kodierliste ("1. Mamma" …) zuerst, nach Nummer
+  const rank = (s) => { const k = s.match(/^(\d+)\.\s/); return k ? +k[1] : 100 + ((SP_ORDER.indexOf(s) + 1) || 99); };
+  return Object.keys(m).sort((a, b) => rank(a) - rank(b)).map((n) => ({ n, k: spSlug(n), cnt: m[n] }));
 }
 let selMode = false, sel = new Set();
 const codeRow = (c, q, showSp) => selMode ? `<button class="crow selrow${sel.has(c.id) ? " on" : ""}" data-sel="${c.id}"><span class="chk" aria-hidden="true"></span><span class="cbtn ${c.s === "OPS" ? "ops" : ""}" style="display:flex;align-items:center;justify-content:center">${esc(c.c)}</span><span class="ct">${esc(c.t)}<small>${esc(spOf(c))}</small></span></button>` : `<div class="crow"><button class="cbtn ${c.s === "OPS" ? "ops" : ""}" data-code="${esc(c.c)}">${q ? hi(c.c, q) : esc(c.c)}</button>
@@ -618,7 +620,11 @@ function codesListHtml(q, sp) {
   if (!words.length && !sp) {
     // Übersicht der Sparten
     const sps = sparten().map((s) => ({ ...s, cnt: cs.filter((c) => spOf(c) === s.n).length })).filter((s) => s.cnt);
-    return `<h2 class="sec">Sparten</h2><div class="tiles">${sps.map((s, i) => `<button class="tile" data-go="codes/${s.k}">${spIcon(i)}<b>${esc(s.n)}</b><small>${s.cnt} Codes</small></button>`).join("")}</div>`;
+    const tile = (s, i) => `<button class="tile" data-go="codes/${s.k}">${spIcon(i)}<b>${esc(s.n)}</b><small>${s.cnt} Codes</small></button>`;
+    const kl = sps.filter((s) => /^\d+\.\s/.test(s.n)), rest = sps.filter((s) => !/^\d+\.\s/.test(s.n));
+    if (!kl.length) return `<h2 class="sec">Sparten</h2><div class="tiles">${sps.map(tile).join("")}</div>`;
+    return `<h2 class="sec">Kodierliste Klinik 2025</h2><div class="tiles">${kl.map(tile).join("")}</div>`
+      + (rest.length ? `<h2 class="sec">Weitere Sammlungen</h2><div class="tiles">${rest.map((s, i) => tile(s, i + kl.length)).join("")}</div>` : "");
   }
   if (words.length) cs = cs.filter((c) => codeMatch(c, words))
     .sort((a, b) => (norm(b.c).startsWith(words[0]) ? 1 : 0) - (norm(a.c).startsWith(words[0]) ? 1 : 0));
