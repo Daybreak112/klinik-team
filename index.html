@@ -93,6 +93,7 @@ details summary{cursor:pointer;font-size:14px}
 .li.ext{align-items:flex-start}.li.ext small{white-space:normal;overflow:visible;text-overflow:clip;display:block}.li.ext .t{min-width:0}.li.ext small.warn{color:#9A4A0C}
 .li.ext a.web{display:inline-block;margin-top:4px;font-size:13px;color:var(--acc2);text-decoration:none}
 .num .nl{font-weight:600;font-size:12px;opacity:.7}.num.fax{background:#FFF1D6;color:#8A5A00}
+.star.xs{font-size:22px;padding:0 2px 0 0;margin-top:-2px;flex-shrink:0}
 .num.ok{background:var(--acc);color:#fff}
 .back{border:0;background:none;color:var(--acc2);font-weight:600;font-size:15px;padding:0;min-height:40px}
 .star{border:0;background:none;font-size:24px;color:#C2C8CE;padding:4px 6px;line-height:1}
@@ -402,6 +403,10 @@ const phoneSec = (n, items) => `<h2 class="sec">${esc(n)}</h2><div class="list">
 
 /* ---------- Praxen und Kliniken (niedergelassene Frauenärzt:innen, umliegende Kreißsäle) ---------- */
 let extGrp = "Alle";
+const extId = (e) => e.n + "|" + e.sub + "|" + e.a;
+const extFavs = () => LS.get("extFav", []);
+const isExtFav = (e) => extFavs().includes(extId(e));
+function toggleExtFav(id) { const f = extFavs(); LS.set("extFav", f.includes(id) ? f.filter((x) => x !== id) : [...f, id]); }
 const EXT_GRP = ["Alle", "Frauenärzt:innen", "Kreißsäle", "Labor"];
 const extText = (e) => norm([e.n, e.sub, e.tt, e.a, e.g, e.note].join(" ")) + " " + [e.tel, e.fax].join(" ").replace(/[^0-9]/g, " ") + " " + [e.tel, e.fax].join(" ").replace(/[^0-9]/g, "");
 function extMatch(e, words) { const s = extText(e); return words.every((w) => s.includes(w) || s.includes(w.replace(/[^0-9a-zäöüß]/g, ""))); }
@@ -413,7 +418,8 @@ const extNums = (lbl, v) => (v || "").split(/\s+\/\s+/).filter(Boolean).map((n) 
 function extRow(e, q) {
   const h = (s) => (q ? hi(s, q) : esc(s));
   const name = e.g === "Frauenärzt:innen" ? `${e.n}${e.sub ? ", " + e.sub : ""}` : e.n;
-  return `<div class="li ext"><span class="t"><b>${h(name)}</b><small>${[e.tt, e.a].filter(Boolean).map(h).join(" · ")}</small>
+  const fv = isExtFav(e);
+  return `<div class="li ext"><button class="star xs${fv ? " on" : ""}" data-xfav="${esc(extId(e))}" aria-label="${fv ? "Aus Favoriten entfernen" : "Zu Favoriten"}">★</button><span class="t"><b>${h(name)}</b><small>${[e.tt, e.a].filter(Boolean).map(h).join(" · ")}</small>
     ${e.note ? `<small class="warn">${esc(e.note)}</small>` : ""}${e.a ? `<a class="web" href="${extWeb(e)}" target="_blank" rel="noopener">Website suchen ↗</a>` : ""}</span>
     <span class="nums">${extNums("Tel", e.tel)}${extNums("Fax", e.fax)}${!e.tel && !e.fax ? '<span class="num sm">keine Nummer</span>' : ""}</span></div>`;
 }
@@ -423,6 +429,8 @@ function extListHtml(q) {
   if (!es.length) return `<p style="color:var(--mut);margin-top:16px">Nichts gefunden${q ? ` zu „${esc(q)}“` : ""}.</p>`;
   if (words.length) return `<h2 class="sec">${es.length} Treffer</h2><div class="list">${es.map((e) => extRow(e, words[0])).join("")}</div>`;
   const groups = [];
+  const fav = es.filter(isExtFav);
+  if (fav.length) groups.push({ k: "★ Meine Favoriten", items: fav });
   es.forEach((e) => { const k = e.g === "Frauenärzt:innen" ? (e.n[0] || "#").toUpperCase().replace(/[ÄÖÜ]/, (c) => ({ Ä: "A", Ö: "O", Ü: "U" })[c]) : e.g; let g = groups.find((x) => x.k === k); if (!g) groups.push((g = { k, items: [] })); g.items.push(e); });
   return groups.map((g) => `<h2 class="sec">${esc(g.k)}</h2><div class="list">${g.items.map((e) => extRow(e)).join("")}</div>`).join("");
 }
@@ -435,7 +443,9 @@ function vExt() {
 
 function vFav() {
   const f = favs().map((id) => NOTES().find((n) => n.id === id)).filter(Boolean);
-  return header("Favoriten", { search: false }) + `<main>${f.length ? `<div class="list">${f.map(noteRow).join("")}</div>` : `<p style="color:var(--mut)">Noch keine Favoriten. In einem Eintrag oben rechts auf ★ tippen.</p>`}</main>`;
+  const xf = DATA.ext ? DATA.ext.filter(isExtFav) : [];
+  return header("Favoriten", { search: false }) + `<main>${f.length ? `<div class="list">${f.map(noteRow).join("")}</div>` : (xf.length ? "" : `<p style="color:var(--mut)">Noch keine Favoriten. In einem Eintrag oben rechts auf ★ tippen, bei Praxen links neben dem Namen.</p>`)}
+    ${xf.length ? `<h2 class="sec">Praxen und Kliniken</h2><div class="list" id="eres">${xf.map((e) => extRow(e)).join("")}</div>` : ""}</main>`;
 }
 function vZettel() {
   return header("Notizzettel", { search: false }) + `<main>
@@ -841,6 +851,11 @@ function wire(v) {
     if ($("#mCodes")) $("#mCodes").onclick = () => copy("Klinik-App, Code-Änderungen bitte dauerhaft übernehmen:\n" + codeEditsText(), null, true);
   }
 }
+document.addEventListener("click", (e) => {
+  const xs = e.target.closest("[data-xfav]");
+  if (xs) { toggleExtFav(xs.dataset.xfav); const on = xs.classList.toggle("on"); toast(on ? "Zu Favoriten hinzugefügt" : "Aus Favoriten entfernt");
+    if (location.hash === "#ext" && !Q && $("#eres")) $("#eres").innerHTML = extListHtml(""); else if (location.hash === "#fav") route(); return; }
+}, true);
 document.addEventListener("click", (e) => {
   const t = e.target.closest("[data-go],[data-back],[data-copy],[data-fav],[data-pdf],[data-code],[data-edit],a.wl");
   if (!t) return;
