@@ -1,5 +1,5 @@
 // Klinik-App Service Worker – hält alles für den Offline-Betrieb bereit.
-const VERSION = "184b13fff8";
+const VERSION = "3ac96795c4";
 // eigener Präfix je App, weil private App und Team-App dieselbe Domain nutzen
 const PFX = "klinik-" + new URL(self.registration.scope).pathname.replace(/\W+/g, "") + "-";
 const CACHE = PFX + VERSION;
