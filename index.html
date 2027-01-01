@@ -95,6 +95,15 @@ details summary{cursor:pointer;font-size:14px}
 .num .nl{font-weight:600;font-size:12px;opacity:.7}.num.fax{background:#FFF1D6;color:#8A5A00}
 .star.xs{font-size:22px;padding:0 2px 0 0;margin-top:-2px;flex-shrink:0}
 .num.ok{background:var(--acc);color:#fff}
+#sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+#sheet .sb{background:var(--card,#fff);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#sheet .sn{font-size:13px;color:var(--mut);text-align:center}#sheet .sv{font-size:22px;font-weight:700;text-align:center;margin-bottom:4px}
+#sheet a,#sheet button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-size:17px;font-weight:700;border:0;text-decoration:none}
+#sheet .call{background:var(--acc);color:#fff}#sheet .cp{background:var(--accl);color:var(--acc2)}#sheet .cx{background:#F1F4F7;color:var(--mut)}
+.anhbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.anhbar small{color:var(--mut);font-size:12.5px}
+img.anh{display:block;max-width:100%;border-radius:10px;margin:8px 0;background:#F1F4F7;min-height:60px;cursor:zoom-in}
+#lbox{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column}#lbox .vb{display:flex;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
+#lbox .lw{flex:1;overflow:auto;touch-action:pinch-zoom pan-x pan-y;display:flex;align-items:center;justify-content:center}#lbox img{max-width:100%;max-height:100%}
 .back{border:0;background:none;color:var(--acc2);font-weight:600;font-size:15px;padding:0;min-height:40px}
 .star{border:0;background:none;font-size:24px;color:#C2C8CE;padding:4px 6px;line-height:1}
 .star.on{color:var(--org)}
@@ -335,7 +344,7 @@ function vHome() {
   const online = navigator.onLine;
   return header("Klinik", { right: `<span class="pill ${online ? "" : "off"}">${online ? "● bereit" : "● offline"}</span>` }) + `<main id="res">
   <h2 class="sec">Schnellwahl</h2>
-  <div class="quick">${DATA.quick.map((q) => `<button data-copy="${esc(q.v)}"><span>${esc(q.n)}</span><b>${esc(q.v)}</b></button>`).join("")}</div>
+  <div class="quick">${DATA.quick.map((q) => `<button data-copy="${esc(q.v)}"${dialOf(q.v) ? ` data-dial="${dialOf(q.v)}" data-lbl="${esc(q.n)}"` : ""}><span>${esc(q.n)}</span><b>${esc(q.v)}</b></button>`).join("")}</div>
   ${TEAM ? privHtml() + teamNewHtml() : ""}
   <h2 class="sec">Bereiche</h2>
   <div class="tiles">
@@ -388,6 +397,23 @@ function vTel() {
   const secs = []; DATA.phones.forEach((p) => { let s = secs.find((x) => x.n === p.sec); if (!s) secs.push((s = { n: p.sec, items: [] })); s.items.push(p); });
   return header("Telefonbuch", { ph: "Name, Bereich oder Nummer" }) + `<main id="res">${secs.map((s) => phoneSec(s.n, s.items)).join("")}</main>`;
 }
+// Telefon: interne Durchwahl -> 0711 3103 + Nummer, externe Nummern unverändert
+function dialOf(n) {
+  const d = String(n || "").replace(/[^0-9+]/g, "");
+  if (!d || /[a-z]/i.test(String(n).replace(/mobil|extern|fax/gi, ""))) return null;
+  if (/^(\+|0)/.test(d)) return d.length >= 6 ? d : null;   // 0112 usw. nur intern
+  if (d.length >= 3 && d.length <= 5) return "07113103" + d;
+  return null;
+}
+const fmtDial = (d) => d.startsWith("07113103") ? "0711 3103 " + d.slice(8) : d;
+function openSheet(label, dial, copyVal) {
+  closeSheet(); const el = document.createElement("div"); el.id = "sheet";
+  el.innerHTML = `<div class="sb"><div class="sn">${esc(label)}</div><div class="sv">${esc(fmtDial(dial))}</div>
+    <a class="call" href="tel:${dial}">Anrufen</a><button class="cp" data-sc>Kopieren</button><button class="cx" data-sx>Abbrechen</button></div>`;
+  el.onclick = (e) => { if (e.target === el || e.target.closest("[data-sx]")) return closeSheet(); if (e.target.closest("[data-sc]")) { copy(copyVal, null); closeSheet(); } if (e.target.closest(".call")) setTimeout(closeSheet, 300); };
+  document.body.appendChild(el);
+}
+function closeSheet() { const x = document.getElementById("sheet"); x && x.remove(); }
 function phoneParts(v) {
   const segs = v.split(/\s·\s/), main = segs.shift(), out = [];
   main.split(/\s*\/\s*|\s+oder\s+/).filter(Boolean).forEach((n) => out.push({ l: n, c: n }));
@@ -398,7 +424,7 @@ function phoneParts(v) {
   });
   return out;
 }
-const phoneRow = (p) => `<div class="li"><span class="t"><b>${esc(p.n)}</b><small>${esc(p.sec)}</small></span><span class="nums">${phoneParts(p.v).map((x) => `<button class="num${x.s ? " sm" : ""}" data-copy="${esc(x.c)}">${esc(x.l)}</button>`).join("")}</span></div>`;
+const phoneRow = (p) => `<div class="li"><span class="t"><b>${esc(p.n)}</b><small>${esc(p.sec)}</small></span><span class="nums">${phoneParts(p.v).map((x) => `<button class="num${x.s ? " sm" : ""}" data-copy="${esc(x.c)}"${!/^fax/i.test(x.l) && dialOf(x.c) ? ` data-dial="${dialOf(x.c)}" data-lbl="${esc(p.n)}"` : ""}>${esc(x.l)}</button>`).join("")}</span></div>`;
 const phoneSec = (n, items) => `<h2 class="sec">${esc(n)}</h2><div class="list">${items.map(phoneRow).join("")}</div>`;
 
 /* ---------- Praxen und Kliniken (niedergelassene Frauenärzt:innen, umliegende Kreißsäle) ---------- */
@@ -414,7 +440,7 @@ function extWeb(e) {
   const q = e.g === "Frauenärzt:innen" ? `Frauenarzt ${e.sub || ""} ${e.n} ${e.a.replace(/^.*?\d{5}\s*/, "")}` : `${e.n} ${e.a} Kreißsaal`;
   return "https://www.google.com/search?q=" + encodeURIComponent(q.replace(/\s+/g, " ").trim());
 }
-const extNums = (lbl, v) => (v || "").split(/\s+\/\s+/).filter(Boolean).map((n) => `<button class="num${lbl === "Fax" ? " fax" : ""}" data-copy="${esc(n)}"><span class="nl">${lbl}</span> ${esc(n)}</button>`).join("");
+const extNums = (lbl, v) => (v || "").split(/\s+\/\s+/).filter(Boolean).map((n) => `<button class="num${lbl === "Fax" ? " fax" : ""}" data-copy="${esc(n)}"${lbl !== "Fax" && dialOf(n) ? ` data-dial="${dialOf(n)}" data-lbl="${esc(lbl)}"` : ""}><span class="nl">${lbl}</span> ${esc(n)}</button>`).join("");
 function extRow(e, q) {
   const h = (s) => (q ? hi(s, q) : esc(s));
   const name = e.g === "Frauenärzt:innen" ? `${e.n}${e.sub ? ", " + e.sub : ""}` : e.n;
@@ -481,7 +507,10 @@ const fmtD = (ms) => new Date(ms).toLocaleString("de-DE", { day: "2-digit", mont
 // Mini-Markdown für Team-Texte
 function mdHtml(src) {
   const pdf = DATA.pdfs || {}, lines = String(src || "").replace(/\r/g, "").split("\n"); let out = "", i = 0;
-  const inl = (s) => esc(s).replace(/!\[\[([^\]]+)\]\]/g, (m, n) => pdf[n] ? `<button class="pdf" data-pdf="${pdf[n].f}" data-name="${esc(n)}"><span>PDF öffnen</span><small>${(pdf[n].s / 1e6).toFixed(1)} MB</small></button>` : `<span class="missing">Fehlt: ${esc(n)}</span>`)
+  const inl = (s) => esc(s).replace(/!\[\[anh:([a-z0-9]+)\.(pdf|jpg)(?:\|([^\]]*))?\]\]/g, (m, id, ext, nm) => ext === "pdf"
+      ? `<button class="pdf" data-anh="${id}.pdf" data-name="${nm || "Anhang"}"><span>PDF öffnen</span><small>${nm || "Anhang"}</small></button>`
+      : `<img class="anh" data-img="${id}.jpg" alt="${nm || "Bild"}">`)
+    .replace(/!\[\[([^\]]+)\]\]/g, (m, n) => pdf[n] ? `<button class="pdf" data-pdf="${pdf[n].f}" data-name="${esc(n)}"><span>PDF öffnen</span><small>${(pdf[n].s / 1e6).toFixed(1)} MB</small></button>` : `<span class="missing">Fehlt: ${esc(n)}</span>`)
     .replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (m, a, b) => `<a class="wl" data-note="${a}">${b || a}</a>`)
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/(^|[\s(])\*([^*]+)\*/g, "$1<i>$2</i>")
     .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -582,6 +611,47 @@ async function saveVersion(v) {
   const q = LS.get("queue", []); q.push({ name, b, b64: btoa(b) }); LS.set("queue", q);
   (TEAMV[v.id] = TEAMV[v.id] || []).push(v); mergeTeam(); teamSync(false);
 }
+/* ---------- Anhänge (PDF, Bilder) ---------- */
+async function encBytes(u8) { const iv = crypto.getRandomValues(new Uint8Array(12)); const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, KEY, u8); const out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12); return out; }
+async function shrinkImg(f) {
+  const bmp = await createImageBitmap(f, { imageOrientation: "from-image" }).catch(() => null);
+  const img = bmp || await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f); });
+  const w0 = img.width, h0 = img.height, k = Math.min(1, 2000 / Math.max(w0, h0));
+  const c = document.createElement("canvas"); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise((res) => c.toBlob(res, "image/jpeg", 0.85));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+async function anhBytes(fn) {
+  let enc = await idbGet("anh:" + fn);
+  if (!enc) {
+    if (!PAT) throw new Error("kein Zugang");
+    const r = await gh("anhaenge/" + fn, { headers: { Accept: "application/vnd.github.raw+json" } });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    enc = new Uint8Array(await r.arrayBuffer()); await idbSet("anh:" + fn, enc);
+  }
+  return new Uint8Array(await dec(KEY, enc.buffer ? enc.buffer.slice(enc.byteOffset, enc.byteOffset + enc.byteLength) : enc));
+}
+const anhUrls = [];
+async function loadAnhImgs() {
+  while (anhUrls.length) URL.revokeObjectURL(anhUrls.pop());
+  for (const im of document.querySelectorAll("img.anh[data-img]")) {
+    try { const u = URL.createObjectURL(new Blob([await anhBytes(im.dataset.img)], { type: "image/jpeg" })); anhUrls.push(u); im.src = u; }
+    catch { im.replaceWith(Object.assign(document.createElement("span"), { className: "missing", textContent: "Bild nicht verfügbar (Internet nötig)" })); }
+  }
+}
+async function openAnhPdf(fn, name) {
+  $("#viewer").classList.remove("hidden"); $("#vTitle").textContent = name; $("#pages").innerHTML = '<p style="color:#fff">Öffne …</p>';
+  try {
+    pdfjs = pdfjs || await import("./pdf.min.mjs"); pdfjs.GlobalWorkerOptions.workerSrc = "./pdf.worker.min.mjs";
+    const doc = await pdfjs.getDocument({ data: await anhBytes(fn) }).promise; openPdf(null, name, doc);
+  } catch { $("#pages").innerHTML = '<p style="color:#fff;padding:20px">PDF konnte nicht geöffnet werden (Internet nötig beim ersten Öffnen).</p>'; }
+}
+function openLbox(src, alt) {
+  const el = document.createElement("div"); el.id = "lbox";
+  el.innerHTML = `<div class="vb"><button class="back" style="color:#fff">‹ Zurück</button></div><div class="lw"><img alt="${esc(alt || "")}"></div>`;
+  el.querySelector("img").src = src; el.querySelector(".back").onclick = () => el.remove(); document.body.appendChild(el);
+}
 function vEdit(rid, cat) {
   const n = rid ? NOTES().find((x) => x.id === rid) : null;
   if (rid && !n) return vHome();
@@ -593,6 +663,7 @@ function vEdit(rid, cat) {
     ${!n ? `<label class="pvt"><input type="checkbox" id="ePv"${cat === "privat" ? " checked" : ""}><span><b>🔒 Nur für mich</b><small>Wird nicht geteilt, bleibt nur auf diesem Gerät</small></span></label>` : n.priv ? `<p style="margin:0;font-size:13px;color:#5B3B8C">🔒 Eigene Notiz – wird nicht geteilt</p>` : ""}
     <label class="fl">Text<textarea id="eMd" style="min-height:320px;font-family:ui-monospace,Menlo,monospace;font-size:14px">${esc(md)}</textarea></label>
     <p style="color:var(--mut);font-size:12.5px;margin:0"># Überschrift · - Aufzählung · **fett** · Tabellen mit | Spalte | Spalte |</p>
+    <div class="anhbar"><button class="btn sec" id="eAn" type="button">📎 PDF oder Bild anhängen</button><input type="file" id="eFi" accept="application/pdf,image/*" hidden><small id="eAs">Wird verschlüsselt im Team geteilt</small></div>
     <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" id="eSv">${n && n.priv ? "Speichern" : "Speichern als " + esc(LS.get("name", ""))}</button><button class="btn sec" data-back>Abbrechen</button>
     ${n && (n.tm || n.priv || n.id.startsWith("t:")) ? `<button class="btn del" id="eDl">Löschen</button>` : ""}</div></div></main>`;
 }
@@ -601,6 +672,33 @@ function wireEdit() {
   const h = decodeURIComponent(location.hash.slice(1)).split("/"); editId = h[0] === "edit" ? h[1] : null;
   const pv = $("#ePv"), svT = $("#eSv").textContent, svL = () => ($("#eSv").textContent = pv.checked ? "🔒 Nur für mich speichern" : svT);
   if (pv) { pv.onchange = svL; svL(); }
+  $("#eAn").onclick = () => {
+    const nn = editId ? NOTES().find((x) => x.id === editId) : null;
+    if ((nn && nn.priv) || (pv && pv.checked)) return toast("Anhänge nur bei geteilten Einträgen");
+    if (!PAT) return toast("Kein Team-Zugang");
+    if (!navigator.onLine) return toast("Zum Anhängen wird Internet gebraucht");
+    $("#eFi").click();
+  };
+  $("#eFi").onchange = async () => {
+    const f = $("#eFi").files[0]; $("#eFi").value = ""; if (!f) return;
+    const st = $("#eAs"), isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+    try {
+      st.textContent = "Bereite vor …";
+      let bytes;
+      if (isPdf) { if (f.size > 20e6) return (st.textContent = "PDF zu groß (max. 20 MB)"); bytes = new Uint8Array(await f.arrayBuffer()); }
+      else bytes = await shrinkImg(f);
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8), fn = id + (isPdf ? ".pdf" : ".jpg");
+      st.textContent = "Lade hoch …";
+      const enc = await encBytes(bytes);
+      const r = await gh("anhaenge/" + fn, { method: "PUT", body: JSON.stringify({ message: "Anhang " + fn, content: u8b64(enc) }) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      await idbSet("anh:" + fn, enc);
+      const nm = f.name.replace(/[\[\]|\n]/g, " ").replace(/\.[^.]+$/, "").trim() || (isPdf ? "PDF" : "Bild");
+      const ta = $("#eMd"), pos = ta.selectionStart ?? ta.value.length, tok = `\n![[anh:${fn}|${nm}]]\n`;
+      ta.value = ta.value.slice(0, pos) + tok + ta.value.slice(pos); ta.focus(); ta.selectionStart = ta.selectionEnd = pos + tok.length;
+      st.textContent = "Angehängt – jetzt noch speichern"; toast("Angehängt");
+    } catch (e) { st.textContent = "Hochladen fehlgeschlagen"; toast("Hochladen fehlgeschlagen"); }
+  };
   $("#eSv").onclick = async () => {
     const t = $("#eTi").value.trim(), md = $("#eMd").value, c = $("#eCa").value;
     if (!t) return toast("Bitte einen Titel eingeben");
@@ -811,6 +909,7 @@ function route() {
   $("#app").innerHTML = html; window.scrollTo(0, 0);
   document.querySelectorAll("nav.bar button").forEach((b) => b.classList.toggle("on", b.dataset.go === (v || "")));
   wire(v); after && after();
+  if (TEAM && document.querySelector("img.anh[data-img]")) loadAnhImgs();
 }
 function wire(v) {
   const q = $("#q");
@@ -857,8 +956,11 @@ document.addEventListener("click", (e) => {
     if (location.hash === "#ext" && !Q && $("#eres")) $("#eres").innerHTML = extListHtml(""); else if (location.hash === "#fav") route(); return; }
 }, true);
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-go],[data-back],[data-copy],[data-fav],[data-pdf],[data-code],[data-edit],a.wl");
+  const t = e.target.closest("[data-go],[data-back],[data-copy],[data-fav],[data-pdf],[data-code],[data-edit],[data-anh],img.anh,a.wl");
   if (!t) return;
+  if (t.dataset.dial) return openSheet(t.dataset.lbl || "", t.dataset.dial, t.dataset.copy);
+  if (t.dataset.anh) return openAnhPdf(t.dataset.anh, t.dataset.name);
+  if (t.matches("img.anh")) return t.src && openLbox(t.src, t.alt);
   if (t.dataset.code != null) return copy(t.dataset.code, t, true);
   if (t.dataset.edit) return editCode(t.dataset.edit);
   if (t.dataset.copy != null) return copy(t.dataset.copy, t);
