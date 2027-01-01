@@ -66,6 +66,10 @@ td.code.ok{background:var(--accl)}
 .crow .ct small{display:block;color:var(--mut);font-size:12px}
 .edit{border:0;background:none;color:#8A949E;padding:6px;min-width:36px;min-height:40px}
 .own{font-size:10.5px;font-weight:700;color:#9A4A0C;background:#FDEBDD;border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.dtile{border:0;text-align:left;background:var(--card,#fff);border-radius:14px;padding:10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:2px;min-height:64px;justify-content:center}
+.dtile span{font-size:12.5px;color:var(--mut);line-height:1.25}.dtile b{font-size:19px;color:var(--acc2);letter-spacing:.2px}
+.dtile.ok{background:var(--acc)}.dtile.ok b,.dtile.ok span{color:#fff}
 #sheet{position:fixed;inset:0;background:rgba(22,32,42,.45);z-index:70;display:flex;align-items:flex-end;justify-content:center}
 #sheet .box{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
 #sheet label{font-size:13px;font-weight:600;color:var(--mut);display:flex;flex-direction:column;gap:4px}
@@ -95,11 +99,11 @@ details summary{cursor:pointer;font-size:14px}
 .num .nl{font-weight:600;font-size:12px;opacity:.7}.num.fax{background:#FFF1D6;color:#8A5A00}
 .star.xs{font-size:22px;padding:0 2px 0 0;margin-top:-2px;flex-shrink:0}
 .num.ok{background:var(--acc);color:#fff}
-#sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
-#sheet .sb{background:var(--card,#fff);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
-#sheet .sn{font-size:13px;color:var(--mut);text-align:center}#sheet .sv{font-size:22px;font-weight:700;text-align:center;margin-bottom:4px}
-#sheet a,#sheet button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-size:17px;font-weight:700;border:0;text-decoration:none}
-#sheet .call{background:var(--acc);color:#fff}#sheet .cp{background:var(--accl);color:var(--acc2)}#sheet .cx{background:#F1F4F7;color:var(--mut)}
+#dsheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+#dsheet .sb{background:var(--card,#fff);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+#dsheet .sn{font-size:13px;color:var(--mut);text-align:center}#dsheet .sv{font-size:22px;font-weight:700;text-align:center;margin-bottom:4px}
+#dsheet a,#dsheet button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-size:17px;font-weight:700;border:0;text-decoration:none}
+#dsheet .call{background:var(--acc);color:#fff}#dsheet .cp{background:var(--accl);color:var(--acc2)}#dsheet .cx{background:#F1F4F7;color:var(--mut)}
 .anhbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.anhbar small{color:var(--mut);font-size:12.5px}
 img.anh{display:block;max-width:100%;border-radius:10px;margin:8px 0;background:#F1F4F7;min-height:60px;cursor:zoom-in}
 #lbox{position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column}#lbox .vb{display:flex;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
@@ -407,13 +411,13 @@ function dialOf(n) {
 }
 const fmtDial = (d) => d.startsWith("07113103") ? "0711 3103 " + d.slice(8) : d;
 function openSheet(label, dial, copyVal) {
-  closeSheet(); const el = document.createElement("div"); el.id = "sheet";
+  closeSheet(); const el = document.createElement("div"); el.id = "dsheet";
   el.innerHTML = `<div class="sb"><div class="sn">${esc(label)}</div><div class="sv">${esc(fmtDial(dial))}</div>
     <a class="call" href="tel:${dial}">Anrufen</a><button class="cp" data-sc>Kopieren</button><button class="cx" data-sx>Abbrechen</button></div>`;
   el.onclick = (e) => { if (e.target === el || e.target.closest("[data-sx]")) return closeSheet(); if (e.target.closest("[data-sc]")) { copy(copyVal, null); closeSheet(); } if (e.target.closest(".call")) setTimeout(closeSheet, 300); };
   document.body.appendChild(el);
 }
-function closeSheet() { const x = document.getElementById("sheet"); x && x.remove(); }
+function closeSheet() { const x = document.getElementById("dsheet"); x && x.remove(); }
 function phoneParts(v) {
   const segs = v.split(/\s·\s/), main = segs.shift(), out = [];
   main.split(/\s*\/\s*|\s+oder\s+/).filter(Boolean).forEach((n) => out.push({ l: n, c: n }));
@@ -425,7 +429,10 @@ function phoneParts(v) {
   return out;
 }
 const phoneRow = (p) => `<div class="li"><span class="t"><b>${esc(p.n)}</b><small>${esc(p.sec)}</small></span><span class="nums">${phoneParts(p.v).map((x) => `<button class="num${x.s ? " sm" : ""}" data-copy="${esc(x.c)}"${!/^fax/i.test(x.l) && dialOf(x.c) ? ` data-dial="${dialOf(x.c)}" data-lbl="${esc(p.n)}"` : ""}>${esc(x.l)}</button>`).join("")}</span></div>`;
-const phoneSec = (n, items) => `<h2 class="sec">${esc(n)}</h2><div class="list">${items.map(phoneRow).join("")}</div>`;
+const dTile = (p) => { const x = phoneParts(p.v)[0] || { l: p.v, c: p.v }, d = dialOf(x.c);
+  return `<button class="dtile" data-copy="${esc(x.c)}"${d ? ` data-dial="${d}" data-lbl="${esc(p.n)}"` : ""}><span>${esc(p.n)}</span><b>${esc(p.v.split(" · ")[0])}</b></button>`; };
+const phoneSec = (n, items) => n === "Dienste" ? `<h2 class="sec">Dienste</h2><div class="dgrid">${items.map(dTile).join("")}</div>`
+  : `<h2 class="sec">${esc(n)}</h2><div class="list">${items.map(phoneRow).join("")}</div>`;
 
 /* ---------- Praxen und Kliniken (niedergelassene Frauenärzt:innen, umliegende Kreißsäle) ---------- */
 let extGrp = "Alle";
